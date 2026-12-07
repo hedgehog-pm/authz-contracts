@@ -3,18 +3,20 @@
 package authzcontracts
 
 import (
-	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
-
 	"context"
 	"errors"
 	"fmt"
 	"time"
+
+	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
 )
 
 const TypeRole authz.Type = "role/role"
 
-type RelationRole authz.Relation
-type PermissionRole authz.Permission
+type (
+	RelationRole   authz.Relation
+	PermissionRole authz.Permission
+)
 
 const RoleMember RelationRole = "member"
 
@@ -195,7 +197,6 @@ func (role Role) CheckMembers(ctx context.Context, input CheckRoleMembersInputs)
 }
 
 func LookupMembersRoleResources(ctx context.Context, input CheckRoleMembersInputs) (RoleLookupResult, error) {
-
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
 			TypeRole, authz.Permission(RoleMembers),
@@ -222,7 +223,6 @@ func LookupMembersRoleResources(ctx context.Context, input CheckRoleMembersInput
 }
 
 func (role Role) LookupMembersUserSubjects(ctx context.Context) (UserLookupResult, error) {
-
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
 		authz.Resource{
 			Type: TypeRole,
