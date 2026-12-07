@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    name: Validate schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Check append-only schema changes
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+
+          snapshot_schema() {
+            local commit="$1"
+            local destination="$scratch/$commit"
+            mkdir -p "$destination/schema"
+            if git cat-file -e "$commit:schema/schema.zed" 2>/dev/null; then
+              git archive "$commit" schema | tar -xf - -C "$destination"
+            else
+              touch "$destination/schema/schema.zed"
+            fi
+          }
+
+          check_schema() {
+            local base="$1"
+            local current="$2"
+            snapshot_schema "$base"
+            snapshot_schema "$current"
+            printf 'Checking schema changes between %s and %s\n' "$base" "$current"
+            go tool check-schema "$scratch/$base/schema/schema.zed" "$scratch/$current/schema/schema.zed"
+          }
+
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            check_schema "$(git rev-parse HEAD^1)" "$GITHUB_SHA"
+            exit
+          fi
+
+          if [[ "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+            BEFORE=$(git merge-base "$GITHUB_SHA" "origin/$DEFAULT_BRANCH")
+          elif ! git cat-file -e "$BEFORE^{commit}"; then
+            git fetch --no-tags origin "$BEFORE"
+          fi
+
+          if ! git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA"; then
+            check_schema "$BEFORE" "$GITHUB_SHA"
+            exit
+          fi
+
+          commits=$(git rev-list --first-parent --reverse "$BEFORE..$GITHUB_SHA")
+          while IFS= read -r commit && [[ -n "$commit" ]]; do
+            check_schema "$BEFORE" "$commit"
+            BEFORE="$commit"
+          done <<< "$commits"
