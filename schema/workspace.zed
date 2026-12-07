@@ -1,0 +1,45 @@
+definition workspace/workspace {
+    relation grant_project_create: role/role
+    relation grant_project_view: role/role
+    relation grant_project_view_all: role/role
+    relation grant_project_edit_all: role/role
+    relation grant_project_delete_all: role/role
+    relation grant_role_view: role/role
+    relation grant_role_create: role/role
+    relation grant_role_edit: role/role
+    relation grant_role_delete: role/role
+    relation grant_role_assign: role/role
+    relation grant_role_unassign: role/role
+    relation grant_participant_view: role/role
+    relation grant_participant_add: role/role
+    relation grant_participant_remove: role/role
+    relation grant_invitation_create: role/role
+    relation grant_invitation_view: role/role
+    relation grant_invitation_edit: role/role
+    relation grant_invitation_delete: role/role
+    relation grant_view: role/role
+    relation grant_edit: role/role
+    relation grant_delete: role/role
+
+    permission project_create = grant_project_create->members
+    permission project_view = grant_project_view->members + project_view_all
+    permission project_view_all = grant_project_view_all->members
+    permission project_edit_all = grant_project_edit_all->members
+    permission project_delete_all = grant_project_delete_all->members
+    permission role_view = grant_role_view->members
+    permission role_create = grant_role_create->members
+    permission role_edit = grant_role_edit->members
+    permission role_delete = grant_role_delete->members
+    permission role_assign = grant_role_assign->members
+    permission role_unassign = grant_role_unassign->members
+    permission participant_view = grant_participant_view->members
+    permission participant_add = grant_participant_add->members
+    permission participant_remove = grant_participant_remove->members
+    permission invitation_create = grant_invitation_create->members
+    permission invitation_view = grant_invitation_view->members
+    permission invitation_edit = grant_invitation_edit->members
+    permission invitation_delete = grant_invitation_delete->members
+    permission view = grant_view->members
+    permission edit = grant_edit->members
+    permission delete = grant_delete->members
+}

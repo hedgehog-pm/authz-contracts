@@ -1,0 +1,5 @@
+definition role/role {
+    relation member: user/user
+
+    permission members = member
+}
