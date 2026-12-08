@@ -55,7 +55,7 @@ definition project/project {
     relation grant_board_delete: role/role
 
     permission super_admin = workspace->super_admin
-    permission is_owner = owner
+    permission is_owner = owner + workspace->is_owner
 
     permission view = grant_view->members + workspace->project_view_all + is_owner + super_admin + member + edit
     permission edit = grant_edit->members + workspace->project_edit_all + delete + is_owner + super_admin
