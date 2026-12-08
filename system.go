@@ -6,8 +6,6 @@ import (
 	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
 
 	"context"
-	"errors"
-	"fmt"
 	"time"
 )
 
@@ -15,12 +13,6 @@ const TypeSystem authz.Type = "system/system"
 
 type RelationSystem authz.Relation
 type PermissionSystem authz.Permission
-
-const SystemAdministrator RelationSystem = "administrator"
-
-type SystemAdministratorObjects struct {
-	User []User
-}
 
 const SystemGrantWorkspaceCreate RelationSystem = "grant_workspace_create"
 
@@ -139,18 +131,6 @@ func (system System) ToList() []System {
 	return []System{system}
 }
 
-func (system System) CreateAdministratorRelations(ctx context.Context, objects SystemAdministratorObjects) error {
-	if len(objects.User) > 0 {
-		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeSystem,
-			ID:   authz.ID(system),
-		}, authz.Relation(SystemAdministrator), TypeUser, authz.IDs(objects.User))
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
 func (system System) CreateGrantWorkspaceCreateRelations(ctx context.Context, objects SystemGrantWorkspaceCreateObjects) error {
 	if len(objects.Role) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
@@ -330,32 +310,6 @@ func (system System) CreateGrantProjectRoleTemplateDeleteRelations(ctx context.C
 		}
 	}
 	return nil
-}
-
-func (system System) DeleteAdministratorRelations(ctx context.Context, objects SystemAdministratorObjects) error {
-	if len(objects.User) > 0 {
-		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeSystem,
-			ID:   authz.ID(system),
-		}, authz.Relation(SystemAdministrator), TypeUser, authz.IDs(objects.User))
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// PurgeAdministratorRelations deletes every administrator relationship on this
-// System, regardless of subject — clears the relation entirely. Unlike
-// DeleteAdministratorRelations (which revokes the specific subjects you pass),
-// use this when administrator as a whole no longer applies to this System.
-func (system System) PurgeAdministratorRelations(ctx context.Context) error {
-	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeSystem,
-		ResourceID:   authz.ID(system),
-		Relation:     authz.Relation(SystemAdministrator),
-	}, authz.DeleteOptions{})
-	return err
 }
 
 func (system System) DeleteGrantWorkspaceCreateRelations(ctx context.Context, objects SystemGrantWorkspaceCreateObjects) error {
@@ -760,60 +714,6 @@ func (system System) PurgeRelations(ctx context.Context) error {
 		ResourceID:   authz.ID(system),
 	}, authz.DeleteOptions{})
 	return err
-}
-
-// PurgeRelationsAsSubject deletes every relationship where this System is the
-// subject, across the resource types whose schema allows System as a subject.
-// One transactional delete per referencing resource type; failures are
-// accumulated (errors.Join) and the rest still run — re-run on error
-// (idempotent). Use it when this System is deleted from your store,
-// alongside PurgeRelations if System also has relations.
-func (system System) PurgeRelationsAsSubject(ctx context.Context) error {
-	eng := authz.GetEngine(ctx)
-	var errs []error
-	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("workspace/workspace"),
-		SubjectType:  TypeSystem,
-		SubjectID:    authz.ID(system),
-	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge System as subject of workspace/workspace: %w", err))
-	}
-	return errors.Join(errs...)
-}
-
-type SystemAdministratorUserRelation struct {
-	ID            User
-	SubRelation   string
-	CaveatName    string
-	CaveatContext map[string]any
-	ExpiresAt     *time.Time
-}
-
-func (r SystemAdministratorUserRelation) RelationID() User { return r.ID }
-
-func (system System) ReadAdministratorUserRelations(ctx context.Context) ([]SystemAdministratorUserRelation, error) {
-	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeSystem,
-		ID:   authz.ID(system),
-	}, authz.Relation(SystemAdministrator), TypeUser)
-	if err != nil {
-		return nil, err
-	}
-
-	rels := make([]SystemAdministratorUserRelation, 0, len(tuples))
-	for _, t := range tuples {
-		if t.ID == authz.WildcardID {
-			continue
-		}
-		rels = append(rels, SystemAdministratorUserRelation{
-			ID:            User(t.ID),
-			SubRelation:   t.SubRelation,
-			CaveatName:    t.CaveatName,
-			CaveatContext: t.CaveatContext,
-			ExpiresAt:     t.ExpiresAt,
-		})
-	}
-	return rels, nil
 }
 
 type SystemGrantWorkspaceCreateRoleRelation struct {
@@ -1339,57 +1239,6 @@ func (system System) ReadGrantProjectRoleTemplateDeleteRoleRelations(ctx context
 		})
 	}
 	return rels, nil
-}
-
-const SystemSuperAdmin PermissionSystem = "super_admin"
-
-type CheckSystemSuperAdminInputs struct {
-	User []User
-}
-
-func (system System) CheckSuperAdmin(ctx context.Context, input CheckSystemSuperAdminInputs) (bool, error) {
-	if len(input.User) == 0 && true {
-		return false, authz.ErrNoInput
-	}
-
-	if len(input.User) > 0 {
-		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
-			Type: TypeSystem,
-			ID:   authz.ID(system),
-		}, authz.Permission(SystemSuperAdmin), TypeUser, authz.IDs(input.User))
-		if err != nil {
-			return false, err
-		}
-	}
-
-	return true, nil
-}
-
-func LookupSuperAdminSystemResources(ctx context.Context, input CheckSystemSuperAdminInputs) (SystemLookupResult, error) {
-
-	if len(input.User) > 0 {
-		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeSystem, authz.Permission(SystemSuperAdmin),
-			TypeUser, authz.IDs(input.User),
-		)
-		if err != nil {
-			return SystemLookupResult{}, err
-		}
-
-		out := SystemLookupResult{
-			Definite:    authz.FromIDs[System](result.Definite),
-			Conditional: make([]SystemConditionalLookupEntry, 0, len(result.Conditional)),
-		}
-		for _, c := range result.Conditional {
-			out.Conditional = append(out.Conditional, SystemConditionalLookupEntry{
-				ID:          System(c.ID),
-				MissingKeys: c.MissingKeys,
-			})
-		}
-		return out, nil
-	}
-
-	return SystemLookupResult{}, nil
 }
 
 const SystemWorkspaceCreate PermissionSystem = "workspace_create"
@@ -2155,42 +2004,6 @@ func LookupProjectRoleTemplateDeleteSystemResources(ctx context.Context, input C
 	}
 
 	return SystemLookupResult{}, nil
-}
-
-func (system System) LookupSuperAdminUserSubjects(ctx context.Context) (UserLookupResult, error) {
-
-	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
-		authz.Resource{
-			Type: TypeSystem,
-			ID:   authz.ID(system),
-		},
-		authz.Permission(SystemSuperAdmin), TypeUser,
-	)
-	if err != nil {
-		return UserLookupResult{}, err
-	}
-
-	out := UserLookupResult{
-		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
-		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
-	}
-	for _, c := range result.Conditional {
-		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
-			ID:          User(c.ID),
-			MissingKeys: c.MissingKeys,
-		})
-	}
-	return out, nil
-}
-
-func (system System) LookupSuperAdminUserWildcardSubjects(ctx context.Context) (bool, error) {
-	return authz.GetEngine(ctx).HasPublicSubject(ctx,
-		authz.Resource{
-			Type: TypeSystem,
-			ID:   authz.ID(system),
-		},
-		authz.Permission(SystemSuperAdmin), TypeUser,
-	)
 }
 
 func (system System) LookupWorkspaceCreateUserSubjects(ctx context.Context) (UserLookupResult, error) {
