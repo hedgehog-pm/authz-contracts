@@ -1,5 +1,8 @@
 definition project/project {
     relation workspace: workspace/workspace
+    relation member: user/user
+    relation owner: user/user
+
     relation grant_view: role/role
     relation grant_edit: role/role
     relation grant_delete: role/role
@@ -44,67 +47,78 @@ definition project/project {
     relation grant_time_spent_view: role/role
     relation grant_time_spent_edit: role/role
     relation grant_time_spent_delete: role/role
-    relation grant_issue_change_status: role/role
-    relation grant_issue_change_deadline: role/role
     relation grant_issue_assign_responsible: role/role
-    relation grant_issue_change_title_description: role/role
     relation grant_issue_attach_file: role/role
     relation grant_board_create: role/role
     relation grant_board_view: role/role
     relation grant_board_edit: role/role
     relation grant_board_delete: role/role
 
-    permission view = grant_view->members + workspace->project_view_all
-    permission edit = grant_edit->members + workspace->project_edit_all
-    permission delete = grant_delete->members + workspace->project_delete_all
-    permission participant_view = grant_participant_view->members
-    permission participant_add = grant_participant_add->members
-    permission participant_remove = grant_participant_remove->members
-    permission role_view = grant_role_view->members
-    permission role_create = grant_role_create->members
-    permission role_edit = grant_role_edit->members
-    permission role_delete = grant_role_delete->members
-    permission role_assign = grant_role_assign->members
-    permission role_unassign = grant_role_unassign->members
-    permission issue_create = grant_issue_create->members
-    permission issue_view = grant_issue_view->members
-    permission issue_edit = grant_issue_edit->members
-    permission issue_delete = grant_issue_delete->members
-    permission module_create = grant_module_create->members
-    permission module_view = grant_module_view->members
-    permission module_edit = grant_module_edit->members
-    permission module_delete = grant_module_delete->members
-    permission wiki_create = grant_wiki_create->members
-    permission wiki_view = grant_wiki_view->members
-    permission wiki_edit = grant_wiki_edit->members
-    permission wiki_delete = grant_wiki_delete->members
-    permission file_create = grant_file_create->members
-    permission file_view = grant_file_view->members
-    permission file_edit = grant_file_edit->members
-    permission file_delete = grant_file_delete->members
-    permission invitation_create = grant_invitation_create->members
-    permission invitation_view = grant_invitation_view->members
-    permission invitation_edit = grant_invitation_edit->members
-    permission invitation_delete = grant_invitation_delete->members
-    permission issue_comment_create = grant_issue_comment_create->members
-    permission issue_comment_view = grant_issue_comment_view->members
-    permission issue_comment_edit = grant_issue_comment_edit->members
-    permission issue_comment_delete = grant_issue_comment_delete->members
-    permission file_comment_create = grant_file_comment_create->members
-    permission file_comment_view = grant_file_comment_view->members
-    permission file_comment_edit = grant_file_comment_edit->members
-    permission file_comment_delete = grant_file_comment_delete->members
-    permission time_spent_add = grant_time_spent_add->members
-    permission time_spent_view = grant_time_spent_view->members
-    permission time_spent_edit = grant_time_spent_edit->members
-    permission time_spent_delete = grant_time_spent_delete->members
-    permission issue_change_status = grant_issue_change_status->members
-    permission issue_change_deadline = grant_issue_change_deadline->members
-    permission issue_assign_responsible = grant_issue_assign_responsible->members
-    permission issue_change_title_description = grant_issue_change_title_description->members
-    permission issue_attach_file = grant_issue_attach_file->members
-    permission board_create = grant_board_create->members
-    permission board_view = grant_board_view->members
-    permission board_edit = grant_board_edit->members
-    permission board_delete = grant_board_delete->members
+    permission super_admin = workspace->super_admin
+    permission is_owner = owner
+
+    permission view = grant_view->members + workspace->project_view_all + is_owner + super_admin + member + edit
+    permission edit = grant_edit->members + workspace->project_edit_all + delete + is_owner + super_admin
+    permission delete = grant_delete->members + workspace->project_delete_all + is_owner + super_admin
+
+    permission participant_view = grant_participant_view->members + member + is_owner + super_admin
+    permission participant_add = grant_participant_add->members + is_owner + super_admin
+    permission participant_remove = grant_participant_remove->members + is_owner + super_admin
+
+    permission role_view = grant_role_view->members + role_edit + is_owner + super_admin
+    permission role_create = grant_role_create->members + is_owner + super_admin
+    permission role_edit = grant_role_edit->members + role_delete + is_owner + super_admin
+    permission role_delete = grant_role_delete->members + is_owner + super_admin
+    permission role_assign = grant_role_assign->members + is_owner + super_admin
+    permission role_unassign = grant_role_unassign->members + is_owner + super_admin
+
+    permission issue_create = grant_issue_create->members + is_owner + super_admin
+    permission issue_view = grant_issue_view->members + issue_edit + is_owner + super_admin
+    permission issue_edit = grant_issue_edit->members + issue_delete + is_owner + super_admin
+    permission issue_delete = grant_issue_delete->members + is_owner + super_admin
+
+    permission issue_comment_create = grant_issue_comment_create->members + is_owner + super_admin
+    permission issue_comment_view = grant_issue_comment_view->members + issue_comment_edit + is_owner + super_admin
+    permission issue_comment_edit = grant_issue_comment_edit->members + issue_comment_delete + is_owner + super_admin
+    permission issue_comment_delete = grant_issue_comment_delete->members + is_owner + super_admin
+
+    permission issue_assign_responsible = grant_issue_assign_responsible->members + is_owner + super_admin
+
+    permission issue_attach_file = grant_issue_attach_file->members + is_owner + super_admin
+
+    permission module_create = grant_module_create->members + is_owner + super_admin
+    permission module_view = grant_module_view->members + module_edit + is_owner + super_admin
+    permission module_edit = grant_module_edit->members + module_delete + is_owner + super_admin
+    permission module_delete = grant_module_delete->members + is_owner + super_admin
+
+    permission wiki_create = grant_wiki_create->members + is_owner + super_admin
+    permission wiki_view = grant_wiki_view->members + wiki_edit + is_owner + super_admin
+    permission wiki_edit = grant_wiki_edit->members + wiki_delete + is_owner + super_admin
+    permission wiki_delete = grant_wiki_delete->members + is_owner + super_admin
+
+    permission file_create = grant_file_create->members + is_owner + super_admin
+    permission file_view = grant_file_view->members + file_edit + is_owner + super_admin
+    permission file_edit = grant_file_edit->members + file_delete + is_owner + super_admin
+    permission file_delete = grant_file_delete->members + is_owner + super_admin
+
+    permission invitation_create = grant_invitation_create->members + is_owner + super_admin
+    permission invitation_view = grant_invitation_view->members + invitation_edit + is_owner + super_admin
+    permission invitation_edit = grant_invitation_edit->members + invitation_delete + is_owner + super_admin
+    permission invitation_delete = grant_invitation_delete->members + is_owner + super_admin
+
+    permission file_comment_create = grant_file_comment_create->members + is_owner + super_admin
+    permission file_comment_view = grant_file_comment_view->members + file_comment_edit + is_owner + super_admin
+    permission file_comment_edit = grant_file_comment_edit->members + file_comment_delete + is_owner + super_admin
+    permission file_comment_delete = grant_file_comment_delete->members + is_owner + super_admin
+
+    permission time_spent_add = grant_time_spent_add->members + is_owner + super_admin
+    permission time_spent_view = grant_time_spent_view->members + time_spent_edit + is_owner + super_admin
+    permission time_spent_edit = grant_time_spent_edit->members + time_spent_delete + is_owner + super_admin
+    permission time_spent_delete = grant_time_spent_delete->members + is_owner + super_admin
+
+
+    permission board_create = grant_board_create->members + is_owner + super_admin
+    permission board_view = grant_board_view->members + board_edit + is_owner + super_admin
+    permission board_edit = grant_board_edit->members + board_delete + is_owner + super_admin
+    permission board_delete = grant_board_delete->members + is_owner + super_admin
 }
