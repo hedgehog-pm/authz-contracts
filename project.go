@@ -6,6 +6,8 @@ import (
 	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
 
 	"context"
+	"errors"
+	"fmt"
 	"time"
 )
 
@@ -2386,6 +2388,25 @@ func (project Project) PurgeRelations(ctx context.Context) error {
 		ResourceID:   authz.ID(project),
 	}, authz.DeleteOptions{})
 	return err
+}
+
+// PurgeRelationsAsSubject deletes every relationship where this Project is the
+// subject, across the resource types whose schema allows Project as a subject.
+// One transactional delete per referencing resource type; failures are
+// accumulated (errors.Join) and the rest still run — re-run on error
+// (idempotent). Use it when this Project is deleted from your store,
+// alongside PurgeRelations if Project also has relations.
+func (project Project) PurgeRelationsAsSubject(ctx context.Context) error {
+	eng := authz.GetEngine(ctx)
+	var errs []error
+	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: authz.Type("issue/issue"),
+		SubjectType:  TypeProject,
+		SubjectID:    authz.ID(project),
+	}, authz.DeleteOptions{}); err != nil {
+		errs = append(errs, fmt.Errorf("purge Project as subject of issue/issue: %w", err))
+	}
+	return errors.Join(errs...)
 }
 
 type ProjectWorkspaceWorkspaceRelation struct {
