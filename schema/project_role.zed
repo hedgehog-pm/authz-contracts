@@ -1,0 +1,104 @@
+// Project role definitions are shared by the projects of one workspace.
+definition role/project_role {
+    relation workspace: workspace/workspace
+
+    // These wildcards encode enabled permissions. Assignments intersect
+    // each capability with the users assigned in one project.
+    relation enabled_view: user/user:*
+    relation enabled_edit: user/user:*
+    relation enabled_delete: user/user:*
+    relation enabled_participant_view: user/user:*
+    relation enabled_participant_add: user/user:*
+    relation enabled_participant_remove: user/user:*
+    relation enabled_role_view: user/user:*
+    relation enabled_role_assign: user/user:*
+    relation enabled_role_unassign: user/user:*
+    relation enabled_issue_create: user/user:*
+    relation enabled_issue_view: user/user:*
+    relation enabled_issue_edit: user/user:*
+    relation enabled_issue_delete: user/user:*
+    relation enabled_module_create: user/user:*
+    relation enabled_module_view: user/user:*
+    relation enabled_module_edit: user/user:*
+    relation enabled_module_delete: user/user:*
+    relation enabled_wiki_create: user/user:*
+    relation enabled_wiki_view: user/user:*
+    relation enabled_wiki_edit: user/user:*
+    relation enabled_wiki_delete: user/user:*
+    relation enabled_file_create: user/user:*
+    relation enabled_file_view: user/user:*
+    relation enabled_file_edit: user/user:*
+    relation enabled_file_delete: user/user:*
+    relation enabled_invitation_create: user/user:*
+    relation enabled_invitation_view: user/user:*
+    relation enabled_invitation_edit: user/user:*
+    relation enabled_invitation_delete: user/user:*
+    relation enabled_issue_comment_create: user/user:*
+    relation enabled_issue_comment_view: user/user:*
+    relation enabled_issue_comment_edit: user/user:*
+    relation enabled_issue_comment_delete: user/user:*
+    relation enabled_file_comment_create: user/user:*
+    relation enabled_file_comment_view: user/user:*
+    relation enabled_file_comment_edit: user/user:*
+    relation enabled_file_comment_delete: user/user:*
+    relation enabled_time_spent_add: user/user:*
+    relation enabled_time_spent_view: user/user:*
+    relation enabled_time_spent_edit: user/user:*
+    relation enabled_time_spent_delete: user/user:*
+    relation enabled_issue_assign_responsible: user/user:*
+    relation enabled_issue_attach_file: user/user:*
+    relation enabled_board_create: user/user:*
+    relation enabled_board_view: user/user:*
+    relation enabled_board_edit: user/user:*
+    relation enabled_board_delete: user/user:*
+
+    permission edit = workspace->role_edit
+
+    permission allows_view = enabled_view
+    permission allows_edit = enabled_edit
+    permission allows_delete = enabled_delete
+    permission allows_participant_view = enabled_participant_view
+    permission allows_participant_add = enabled_participant_add
+    permission allows_participant_remove = enabled_participant_remove
+    permission allows_role_view = enabled_role_view
+    permission allows_role_assign = enabled_role_assign
+    permission allows_role_unassign = enabled_role_unassign
+    permission allows_issue_create = enabled_issue_create
+    permission allows_issue_view = enabled_issue_view
+    permission allows_issue_edit = enabled_issue_edit
+    permission allows_issue_delete = enabled_issue_delete
+    permission allows_module_create = enabled_module_create
+    permission allows_module_view = enabled_module_view
+    permission allows_module_edit = enabled_module_edit
+    permission allows_module_delete = enabled_module_delete
+    permission allows_wiki_create = enabled_wiki_create
+    permission allows_wiki_view = enabled_wiki_view
+    permission allows_wiki_edit = enabled_wiki_edit
+    permission allows_wiki_delete = enabled_wiki_delete
+    permission allows_file_create = enabled_file_create
+    permission allows_file_view = enabled_file_view
+    permission allows_file_edit = enabled_file_edit
+    permission allows_file_delete = enabled_file_delete
+    permission allows_invitation_create = enabled_invitation_create
+    permission allows_invitation_view = enabled_invitation_view
+    permission allows_invitation_edit = enabled_invitation_edit
+    permission allows_invitation_delete = enabled_invitation_delete
+    permission allows_issue_comment_create = enabled_issue_comment_create
+    permission allows_issue_comment_view = enabled_issue_comment_view
+    permission allows_issue_comment_edit = enabled_issue_comment_edit
+    permission allows_issue_comment_delete = enabled_issue_comment_delete
+    permission allows_file_comment_create = enabled_file_comment_create
+    permission allows_file_comment_view = enabled_file_comment_view
+    permission allows_file_comment_edit = enabled_file_comment_edit
+    permission allows_file_comment_delete = enabled_file_comment_delete
+    permission allows_time_spent_add = enabled_time_spent_add
+    permission allows_time_spent_view = enabled_time_spent_view
+    permission allows_time_spent_edit = enabled_time_spent_edit
+    permission allows_time_spent_delete = enabled_time_spent_delete
+    permission allows_issue_assign_responsible = enabled_issue_assign_responsible
+    permission allows_issue_attach_file = enabled_issue_attach_file
+    permission allows_board_create = enabled_board_create
+    permission allows_board_view = enabled_board_view
+    permission allows_board_edit = enabled_board_edit
+    permission allows_board_delete = enabled_board_delete
+}

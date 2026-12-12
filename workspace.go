@@ -22,21 +22,21 @@ type WorkspaceSystemObjects struct {
 	System []System
 }
 
-const WorkspaceMember RelationWorkspace = "member"
+const WorkspaceParticipantRole RelationWorkspace = "participant_role"
 
-type WorkspaceMemberObjects struct {
-	User []User
-}
-
-const WorkspaceOwner RelationWorkspace = "owner"
-
-type WorkspaceOwnerObjects struct {
-	User []User
+type WorkspaceParticipantRoleObjects struct {
+	Role []Role
 }
 
 const WorkspaceGrantProjectCreate RelationWorkspace = "grant_project_create"
 
 type WorkspaceGrantProjectCreateObjects struct {
+	Role []Role
+}
+
+const WorkspaceGrantProjectManageAll RelationWorkspace = "grant_project_manage_all"
+
+type WorkspaceGrantProjectManageAllObjects struct {
 	Role []Role
 }
 
@@ -193,24 +193,12 @@ func (workspace Workspace) CreateSystemRelations(ctx context.Context, objects Wo
 	}
 	return nil
 }
-func (workspace Workspace) CreateMemberRelations(ctx context.Context, objects WorkspaceMemberObjects) error {
-	if len(objects.User) > 0 {
+func (workspace Workspace) CreateParticipantRoleRelations(ctx context.Context, objects WorkspaceParticipantRoleObjects) error {
+	if len(objects.Role) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
 			Type: TypeWorkspace,
 			ID:   authz.ID(workspace),
-		}, authz.Relation(WorkspaceMember), TypeUser, authz.IDs(objects.User))
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-func (workspace Workspace) CreateOwnerRelations(ctx context.Context, objects WorkspaceOwnerObjects) error {
-	if len(objects.User) > 0 {
-		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeWorkspace,
-			ID:   authz.ID(workspace),
-		}, authz.Relation(WorkspaceOwner), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(WorkspaceParticipantRole), TypeRole, authz.IDs(objects.Role))
 		if err != nil {
 			return err
 		}
@@ -223,6 +211,18 @@ func (workspace Workspace) CreateGrantProjectCreateRelations(ctx context.Context
 			Type: TypeWorkspace,
 			ID:   authz.ID(workspace),
 		}, authz.Relation(WorkspaceGrantProjectCreate), TypeRole, authz.IDs(objects.Role))
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (workspace Workspace) CreateGrantProjectManageAllRelations(ctx context.Context, objects WorkspaceGrantProjectManageAllObjects) error {
+	if len(objects.Role) > 0 {
+		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
+			Type: TypeWorkspace,
+			ID:   authz.ID(workspace),
+		}, authz.Relation(WorkspaceGrantProjectManageAll), TypeRole, authz.IDs(objects.Role))
 		if err != nil {
 			return err
 		}
@@ -484,12 +484,12 @@ func (workspace Workspace) PurgeSystemRelations(ctx context.Context) error {
 	return err
 }
 
-func (workspace Workspace) DeleteMemberRelations(ctx context.Context, objects WorkspaceMemberObjects) error {
-	if len(objects.User) > 0 {
+func (workspace Workspace) DeleteParticipantRoleRelations(ctx context.Context, objects WorkspaceParticipantRoleObjects) error {
+	if len(objects.Role) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
 			Type: TypeWorkspace,
 			ID:   authz.ID(workspace),
-		}, authz.Relation(WorkspaceMember), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(WorkspaceParticipantRole), TypeRole, authz.IDs(objects.Role))
 		if err != nil {
 			return err
 		}
@@ -497,41 +497,15 @@ func (workspace Workspace) DeleteMemberRelations(ctx context.Context, objects Wo
 	return nil
 }
 
-// PurgeMemberRelations deletes every member relationship on this
+// PurgeParticipantRoleRelations deletes every participant_role relationship on this
 // Workspace, regardless of subject — clears the relation entirely. Unlike
-// DeleteMemberRelations (which revokes the specific subjects you pass),
-// use this when member as a whole no longer applies to this Workspace.
-func (workspace Workspace) PurgeMemberRelations(ctx context.Context) error {
+// DeleteParticipantRoleRelations (which revokes the specific subjects you pass),
+// use this when participant_role as a whole no longer applies to this Workspace.
+func (workspace Workspace) PurgeParticipantRoleRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
 		ResourceType: TypeWorkspace,
 		ResourceID:   authz.ID(workspace),
-		Relation:     authz.Relation(WorkspaceMember),
-	}, authz.DeleteOptions{})
-	return err
-}
-
-func (workspace Workspace) DeleteOwnerRelations(ctx context.Context, objects WorkspaceOwnerObjects) error {
-	if len(objects.User) > 0 {
-		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeWorkspace,
-			ID:   authz.ID(workspace),
-		}, authz.Relation(WorkspaceOwner), TypeUser, authz.IDs(objects.User))
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// PurgeOwnerRelations deletes every owner relationship on this
-// Workspace, regardless of subject — clears the relation entirely. Unlike
-// DeleteOwnerRelations (which revokes the specific subjects you pass),
-// use this when owner as a whole no longer applies to this Workspace.
-func (workspace Workspace) PurgeOwnerRelations(ctx context.Context) error {
-	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeWorkspace,
-		ResourceID:   authz.ID(workspace),
-		Relation:     authz.Relation(WorkspaceOwner),
+		Relation:     authz.Relation(WorkspaceParticipantRole),
 	}, authz.DeleteOptions{})
 	return err
 }
@@ -558,6 +532,32 @@ func (workspace Workspace) PurgeGrantProjectCreateRelations(ctx context.Context)
 		ResourceType: TypeWorkspace,
 		ResourceID:   authz.ID(workspace),
 		Relation:     authz.Relation(WorkspaceGrantProjectCreate),
+	}, authz.DeleteOptions{})
+	return err
+}
+
+func (workspace Workspace) DeleteGrantProjectManageAllRelations(ctx context.Context, objects WorkspaceGrantProjectManageAllObjects) error {
+	if len(objects.Role) > 0 {
+		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
+			Type: TypeWorkspace,
+			ID:   authz.ID(workspace),
+		}, authz.Relation(WorkspaceGrantProjectManageAll), TypeRole, authz.IDs(objects.Role))
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// PurgeGrantProjectManageAllRelations deletes every grant_project_manage_all relationship on this
+// Workspace, regardless of subject — clears the relation entirely. Unlike
+// DeleteGrantProjectManageAllRelations (which revokes the specific subjects you pass),
+// use this when grant_project_manage_all as a whole no longer applies to this Workspace.
+func (workspace Workspace) PurgeGrantProjectManageAllRelations(ctx context.Context) error {
+	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: TypeWorkspace,
+		ResourceID:   authz.ID(workspace),
+		Relation:     authz.Relation(WorkspaceGrantProjectManageAll),
 	}, authz.DeleteOptions{})
 	return err
 }
@@ -1086,6 +1086,13 @@ func (workspace Workspace) PurgeRelationsAsSubject(ctx context.Context) error {
 	}, authz.DeleteOptions{}); err != nil {
 		errs = append(errs, fmt.Errorf("purge Workspace as subject of project/project: %w", err))
 	}
+	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: authz.Type("role/project_role"),
+		SubjectType:  TypeWorkspace,
+		SubjectID:    authz.ID(workspace),
+	}, authz.DeleteOptions{}); err != nil {
+		errs = append(errs, fmt.Errorf("purge Workspace as subject of role/project_role: %w", err))
+	}
 	return errors.Join(errs...)
 }
 
@@ -1124,67 +1131,32 @@ func (workspace Workspace) ReadSystemSystemRelations(ctx context.Context) ([]Wor
 	return rels, nil
 }
 
-type WorkspaceMemberUserRelation struct {
-	ID            User
+type WorkspaceParticipantRoleRoleRelation struct {
+	ID            Role
 	SubRelation   string
 	CaveatName    string
 	CaveatContext map[string]any
 	ExpiresAt     *time.Time
 }
 
-func (r WorkspaceMemberUserRelation) RelationID() User { return r.ID }
+func (r WorkspaceParticipantRoleRoleRelation) RelationID() Role { return r.ID }
 
-func (workspace Workspace) ReadMemberUserRelations(ctx context.Context) ([]WorkspaceMemberUserRelation, error) {
+func (workspace Workspace) ReadParticipantRoleRoleRelations(ctx context.Context) ([]WorkspaceParticipantRoleRoleRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
 		Type: TypeWorkspace,
 		ID:   authz.ID(workspace),
-	}, authz.Relation(WorkspaceMember), TypeUser)
+	}, authz.Relation(WorkspaceParticipantRole), TypeRole)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]WorkspaceMemberUserRelation, 0, len(tuples))
+	rels := make([]WorkspaceParticipantRoleRoleRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, WorkspaceMemberUserRelation{
-			ID:            User(t.ID),
-			SubRelation:   t.SubRelation,
-			CaveatName:    t.CaveatName,
-			CaveatContext: t.CaveatContext,
-			ExpiresAt:     t.ExpiresAt,
-		})
-	}
-	return rels, nil
-}
-
-type WorkspaceOwnerUserRelation struct {
-	ID            User
-	SubRelation   string
-	CaveatName    string
-	CaveatContext map[string]any
-	ExpiresAt     *time.Time
-}
-
-func (r WorkspaceOwnerUserRelation) RelationID() User { return r.ID }
-
-func (workspace Workspace) ReadOwnerUserRelations(ctx context.Context) ([]WorkspaceOwnerUserRelation, error) {
-	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeWorkspace,
-		ID:   authz.ID(workspace),
-	}, authz.Relation(WorkspaceOwner), TypeUser)
-	if err != nil {
-		return nil, err
-	}
-
-	rels := make([]WorkspaceOwnerUserRelation, 0, len(tuples))
-	for _, t := range tuples {
-		if t.ID == authz.WildcardID {
-			continue
-		}
-		rels = append(rels, WorkspaceOwnerUserRelation{
-			ID:            User(t.ID),
+		rels = append(rels, WorkspaceParticipantRoleRoleRelation{
+			ID:            Role(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
 			CaveatContext: t.CaveatContext,
@@ -1219,6 +1191,41 @@ func (workspace Workspace) ReadGrantProjectCreateRoleRelations(ctx context.Conte
 			continue
 		}
 		rels = append(rels, WorkspaceGrantProjectCreateRoleRelation{
+			ID:            Role(t.ID),
+			SubRelation:   t.SubRelation,
+			CaveatName:    t.CaveatName,
+			CaveatContext: t.CaveatContext,
+			ExpiresAt:     t.ExpiresAt,
+		})
+	}
+	return rels, nil
+}
+
+type WorkspaceGrantProjectManageAllRoleRelation struct {
+	ID            Role
+	SubRelation   string
+	CaveatName    string
+	CaveatContext map[string]any
+	ExpiresAt     *time.Time
+}
+
+func (r WorkspaceGrantProjectManageAllRoleRelation) RelationID() Role { return r.ID }
+
+func (workspace Workspace) ReadGrantProjectManageAllRoleRelations(ctx context.Context) ([]WorkspaceGrantProjectManageAllRoleRelation, error) {
+	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
+		Type: TypeWorkspace,
+		ID:   authz.ID(workspace),
+	}, authz.Relation(WorkspaceGrantProjectManageAll), TypeRole)
+	if err != nil {
+		return nil, err
+	}
+
+	rels := make([]WorkspaceGrantProjectManageAllRoleRelation, 0, len(tuples))
+	for _, t := range tuples {
+		if t.ID == authz.WildcardID {
+			continue
+		}
+		rels = append(rels, WorkspaceGrantProjectManageAllRoleRelation{
 			ID:            Role(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1945,13 +1952,13 @@ func LookupSuperAdminWorkspaceResources(ctx context.Context, input CheckWorkspac
 	return WorkspaceLookupResult{}, nil
 }
 
-const WorkspaceIsOwner PermissionWorkspace = "is_owner"
+const WorkspaceIsParticipant PermissionWorkspace = "is_participant"
 
-type CheckWorkspaceIsOwnerInputs struct {
+type CheckWorkspaceIsParticipantInputs struct {
 	User []User
 }
 
-func (workspace Workspace) CheckIsOwner(ctx context.Context, input CheckWorkspaceIsOwnerInputs) (bool, error) {
+func (workspace Workspace) CheckIsParticipant(ctx context.Context, input CheckWorkspaceIsParticipantInputs) (bool, error) {
 	if len(input.User) == 0 && true {
 		return false, authz.ErrNoInput
 	}
@@ -1960,7 +1967,7 @@ func (workspace Workspace) CheckIsOwner(ctx context.Context, input CheckWorkspac
 		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
 			Type: TypeWorkspace,
 			ID:   authz.ID(workspace),
-		}, authz.Permission(WorkspaceIsOwner), TypeUser, authz.IDs(input.User))
+		}, authz.Permission(WorkspaceIsParticipant), TypeUser, authz.IDs(input.User))
 		if err != nil {
 			return false, err
 		}
@@ -1969,11 +1976,62 @@ func (workspace Workspace) CheckIsOwner(ctx context.Context, input CheckWorkspac
 	return true, nil
 }
 
-func LookupIsOwnerWorkspaceResources(ctx context.Context, input CheckWorkspaceIsOwnerInputs) (WorkspaceLookupResult, error) {
+func LookupIsParticipantWorkspaceResources(ctx context.Context, input CheckWorkspaceIsParticipantInputs) (WorkspaceLookupResult, error) {
 
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeWorkspace, authz.Permission(WorkspaceIsOwner),
+			TypeWorkspace, authz.Permission(WorkspaceIsParticipant),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return WorkspaceLookupResult{}, err
+		}
+
+		out := WorkspaceLookupResult{
+			Definite:    authz.FromIDs[Workspace](result.Definite),
+			Conditional: make([]WorkspaceConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, WorkspaceConditionalLookupEntry{
+				ID:          Workspace(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return WorkspaceLookupResult{}, nil
+}
+
+const WorkspaceProjectManageAll PermissionWorkspace = "project_manage_all"
+
+type CheckWorkspaceProjectManageAllInputs struct {
+	User []User
+}
+
+func (workspace Workspace) CheckProjectManageAll(ctx context.Context, input CheckWorkspaceProjectManageAllInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeWorkspace,
+			ID:   authz.ID(workspace),
+		}, authz.Permission(WorkspaceProjectManageAll), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupProjectManageAllWorkspaceResources(ctx context.Context, input CheckWorkspaceProjectManageAllInputs) (WorkspaceLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeWorkspace, authz.Permission(WorkspaceProjectManageAll),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -3052,14 +3110,14 @@ func (workspace Workspace) LookupSuperAdminUserWildcardSubjects(ctx context.Cont
 	)
 }
 
-func (workspace Workspace) LookupIsOwnerUserSubjects(ctx context.Context) (UserLookupResult, error) {
+func (workspace Workspace) LookupIsParticipantUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
 		authz.Resource{
 			Type: TypeWorkspace,
 			ID:   authz.ID(workspace),
 		},
-		authz.Permission(WorkspaceIsOwner), TypeUser,
+		authz.Permission(WorkspaceIsParticipant), TypeUser,
 	)
 	if err != nil {
 		return UserLookupResult{}, err
@@ -3078,13 +3136,49 @@ func (workspace Workspace) LookupIsOwnerUserSubjects(ctx context.Context) (UserL
 	return out, nil
 }
 
-func (workspace Workspace) LookupIsOwnerUserWildcardSubjects(ctx context.Context) (bool, error) {
+func (workspace Workspace) LookupIsParticipantUserWildcardSubjects(ctx context.Context) (bool, error) {
 	return authz.GetEngine(ctx).HasPublicSubject(ctx,
 		authz.Resource{
 			Type: TypeWorkspace,
 			ID:   authz.ID(workspace),
 		},
-		authz.Permission(WorkspaceIsOwner), TypeUser,
+		authz.Permission(WorkspaceIsParticipant), TypeUser,
+	)
+}
+
+func (workspace Workspace) LookupProjectManageAllUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeWorkspace,
+			ID:   authz.ID(workspace),
+		},
+		authz.Permission(WorkspaceProjectManageAll), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (workspace Workspace) LookupProjectManageAllUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeWorkspace,
+			ID:   authz.ID(workspace),
+		},
+		authz.Permission(WorkspaceProjectManageAll), TypeUser,
 	)
 }
 

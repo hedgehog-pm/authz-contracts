@@ -16,9 +16,9 @@ const TypeRole authz.Type = "role/role"
 type RelationRole authz.Relation
 type PermissionRole authz.Permission
 
-const RoleMember RelationRole = "member"
+const RoleAssignedUser RelationRole = "assigned_user"
 
-type RoleMemberObjects struct {
+type RoleAssignedUserObjects struct {
 	User []User
 }
 
@@ -49,12 +49,12 @@ func (role Role) ToList() []Role {
 	return []Role{role}
 }
 
-func (role Role) CreateMemberRelations(ctx context.Context, objects RoleMemberObjects) error {
+func (role Role) CreateAssignedUserRelations(ctx context.Context, objects RoleAssignedUserObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
 			Type: TypeRole,
 			ID:   authz.ID(role),
-		}, authz.Relation(RoleMember), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(RoleAssignedUser), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
@@ -62,12 +62,12 @@ func (role Role) CreateMemberRelations(ctx context.Context, objects RoleMemberOb
 	return nil
 }
 
-func (role Role) DeleteMemberRelations(ctx context.Context, objects RoleMemberObjects) error {
+func (role Role) DeleteAssignedUserRelations(ctx context.Context, objects RoleAssignedUserObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
 			Type: TypeRole,
 			ID:   authz.ID(role),
-		}, authz.Relation(RoleMember), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(RoleAssignedUser), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
@@ -75,15 +75,15 @@ func (role Role) DeleteMemberRelations(ctx context.Context, objects RoleMemberOb
 	return nil
 }
 
-// PurgeMemberRelations deletes every member relationship on this
+// PurgeAssignedUserRelations deletes every assigned_user relationship on this
 // Role, regardless of subject — clears the relation entirely. Unlike
-// DeleteMemberRelations (which revokes the specific subjects you pass),
-// use this when member as a whole no longer applies to this Role.
-func (role Role) PurgeMemberRelations(ctx context.Context) error {
+// DeleteAssignedUserRelations (which revokes the specific subjects you pass),
+// use this when assigned_user as a whole no longer applies to this Role.
+func (role Role) PurgeAssignedUserRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
 		ResourceType: TypeRole,
 		ResourceID:   authz.ID(role),
-		Relation:     authz.Relation(RoleMember),
+		Relation:     authz.Relation(RoleAssignedUser),
 	}, authz.DeleteOptions{})
 	return err
 }
@@ -112,13 +112,6 @@ func (role Role) PurgeRelationsAsSubject(ctx context.Context) error {
 	eng := authz.GetEngine(ctx)
 	var errs []error
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("project/project"),
-		SubjectType:  TypeRole,
-		SubjectID:    authz.ID(role),
-	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge Role as subject of project/project: %w", err))
-	}
-	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
 		ResourceType: authz.Type("system/system"),
 		SubjectType:  TypeRole,
 		SubjectID:    authz.ID(role),
@@ -135,7 +128,7 @@ func (role Role) PurgeRelationsAsSubject(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
-type RoleMemberUserRelation struct {
+type RoleAssignedUserUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -143,23 +136,23 @@ type RoleMemberUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r RoleMemberUserRelation) RelationID() User { return r.ID }
+func (r RoleAssignedUserUserRelation) RelationID() User { return r.ID }
 
-func (role Role) ReadMemberUserRelations(ctx context.Context) ([]RoleMemberUserRelation, error) {
+func (role Role) ReadAssignedUserUserRelations(ctx context.Context) ([]RoleAssignedUserUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
 		Type: TypeRole,
 		ID:   authz.ID(role),
-	}, authz.Relation(RoleMember), TypeUser)
+	}, authz.Relation(RoleAssignedUser), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]RoleMemberUserRelation, 0, len(tuples))
+	rels := make([]RoleAssignedUserUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, RoleMemberUserRelation{
+		rels = append(rels, RoleAssignedUserUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -170,13 +163,13 @@ func (role Role) ReadMemberUserRelations(ctx context.Context) ([]RoleMemberUserR
 	return rels, nil
 }
 
-const RoleMembers PermissionRole = "members"
+const RoleAssignees PermissionRole = "assignees"
 
-type CheckRoleMembersInputs struct {
+type CheckRoleAssigneesInputs struct {
 	User []User
 }
 
-func (role Role) CheckMembers(ctx context.Context, input CheckRoleMembersInputs) (bool, error) {
+func (role Role) CheckAssignees(ctx context.Context, input CheckRoleAssigneesInputs) (bool, error) {
 	if len(input.User) == 0 && true {
 		return false, authz.ErrNoInput
 	}
@@ -185,7 +178,7 @@ func (role Role) CheckMembers(ctx context.Context, input CheckRoleMembersInputs)
 		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
 			Type: TypeRole,
 			ID:   authz.ID(role),
-		}, authz.Permission(RoleMembers), TypeUser, authz.IDs(input.User))
+		}, authz.Permission(RoleAssignees), TypeUser, authz.IDs(input.User))
 		if err != nil {
 			return false, err
 		}
@@ -194,11 +187,11 @@ func (role Role) CheckMembers(ctx context.Context, input CheckRoleMembersInputs)
 	return true, nil
 }
 
-func LookupMembersRoleResources(ctx context.Context, input CheckRoleMembersInputs) (RoleLookupResult, error) {
+func LookupAssigneesRoleResources(ctx context.Context, input CheckRoleAssigneesInputs) (RoleLookupResult, error) {
 
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeRole, authz.Permission(RoleMembers),
+			TypeRole, authz.Permission(RoleAssignees),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -221,14 +214,14 @@ func LookupMembersRoleResources(ctx context.Context, input CheckRoleMembersInput
 	return RoleLookupResult{}, nil
 }
 
-func (role Role) LookupMembersUserSubjects(ctx context.Context) (UserLookupResult, error) {
+func (role Role) LookupAssigneesUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
 		authz.Resource{
 			Type: TypeRole,
 			ID:   authz.ID(role),
 		},
-		authz.Permission(RoleMembers), TypeUser,
+		authz.Permission(RoleAssignees), TypeUser,
 	)
 	if err != nil {
 		return UserLookupResult{}, err
@@ -247,12 +240,12 @@ func (role Role) LookupMembersUserSubjects(ctx context.Context) (UserLookupResul
 	return out, nil
 }
 
-func (role Role) LookupMembersUserWildcardSubjects(ctx context.Context) (bool, error) {
+func (role Role) LookupAssigneesUserWildcardSubjects(ctx context.Context) (bool, error) {
 	return authz.GetEngine(ctx).HasPublicSubject(ctx,
 		authz.Resource{
 			Type: TypeRole,
 			ID:   authz.ID(role),
 		},
-		authz.Permission(RoleMembers), TypeUser,
+		authz.Permission(RoleAssignees), TypeUser,
 	)
 }

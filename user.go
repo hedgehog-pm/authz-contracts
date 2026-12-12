@@ -52,18 +52,18 @@ func (user User) PurgeRelationsAsSubject(ctx context.Context) error {
 	eng := authz.GetEngine(ctx)
 	var errs []error
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("issue/issue"),
+		ResourceType: authz.Type("role/project_assignment"),
 		SubjectType:  TypeUser,
 		SubjectID:    authz.ID(user),
 	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge User as subject of issue/issue: %w", err))
+		errs = append(errs, fmt.Errorf("purge User as subject of role/project_assignment: %w", err))
 	}
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("project/project"),
+		ResourceType: authz.Type("role/project_role"),
 		SubjectType:  TypeUser,
 		SubjectID:    authz.ID(user),
 	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge User as subject of project/project: %w", err))
+		errs = append(errs, fmt.Errorf("purge User as subject of role/project_role: %w", err))
 	}
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
 		ResourceType: authz.Type("role/role"),
@@ -71,20 +71,6 @@ func (user User) PurgeRelationsAsSubject(ctx context.Context) error {
 		SubjectID:    authz.ID(user),
 	}, authz.DeleteOptions{}); err != nil {
 		errs = append(errs, fmt.Errorf("purge User as subject of role/role: %w", err))
-	}
-	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("system/system"),
-		SubjectType:  TypeUser,
-		SubjectID:    authz.ID(user),
-	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge User as subject of system/system: %w", err))
-	}
-	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("workspace/workspace"),
-		SubjectType:  TypeUser,
-		SubjectID:    authz.ID(user),
-	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge User as subject of workspace/workspace: %w", err))
 	}
 	return errors.Join(errs...)
 }

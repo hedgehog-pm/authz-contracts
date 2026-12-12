@@ -19,7 +19,7 @@ type PermissionSystem authz.Permission
 const SystemAdministrator RelationSystem = "administrator"
 
 type SystemAdministratorObjects struct {
-	User []User
+	Role []Role
 }
 
 const SystemGrantWorkspaceCreate RelationSystem = "grant_workspace_create"
@@ -140,11 +140,11 @@ func (system System) ToList() []System {
 }
 
 func (system System) CreateAdministratorRelations(ctx context.Context, objects SystemAdministratorObjects) error {
-	if len(objects.User) > 0 {
+	if len(objects.Role) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
 			Type: TypeSystem,
 			ID:   authz.ID(system),
-		}, authz.Relation(SystemAdministrator), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(SystemAdministrator), TypeRole, authz.IDs(objects.Role))
 		if err != nil {
 			return err
 		}
@@ -333,11 +333,11 @@ func (system System) CreateGrantProjectRoleTemplateDeleteRelations(ctx context.C
 }
 
 func (system System) DeleteAdministratorRelations(ctx context.Context, objects SystemAdministratorObjects) error {
-	if len(objects.User) > 0 {
+	if len(objects.Role) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
 			Type: TypeSystem,
 			ID:   authz.ID(system),
-		}, authz.Relation(SystemAdministrator), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(SystemAdministrator), TypeRole, authz.IDs(objects.Role))
 		if err != nil {
 			return err
 		}
@@ -781,32 +781,32 @@ func (system System) PurgeRelationsAsSubject(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
-type SystemAdministratorUserRelation struct {
-	ID            User
+type SystemAdministratorRoleRelation struct {
+	ID            Role
 	SubRelation   string
 	CaveatName    string
 	CaveatContext map[string]any
 	ExpiresAt     *time.Time
 }
 
-func (r SystemAdministratorUserRelation) RelationID() User { return r.ID }
+func (r SystemAdministratorRoleRelation) RelationID() Role { return r.ID }
 
-func (system System) ReadAdministratorUserRelations(ctx context.Context) ([]SystemAdministratorUserRelation, error) {
+func (system System) ReadAdministratorRoleRelations(ctx context.Context) ([]SystemAdministratorRoleRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
 		Type: TypeSystem,
 		ID:   authz.ID(system),
-	}, authz.Relation(SystemAdministrator), TypeUser)
+	}, authz.Relation(SystemAdministrator), TypeRole)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]SystemAdministratorUserRelation, 0, len(tuples))
+	rels := make([]SystemAdministratorRoleRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, SystemAdministratorUserRelation{
-			ID:            User(t.ID),
+		rels = append(rels, SystemAdministratorRoleRelation{
+			ID:            Role(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
 			CaveatContext: t.CaveatContext,

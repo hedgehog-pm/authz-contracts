@@ -1,24 +1,23 @@
 definition issue/issue {
     relation project: project/project
-    relation assignee: user/user
 
-    permission view = project->issue_view + assignee
-    permission edit = project->issue_edit + assignee
-    permission delete = project->issue_delete + assignee
-    permission assign_responsible = project->issue_assign_responsible + assignee
+    permission view = project->issue_view
+    permission edit = project->issue_edit
+    permission delete = project->issue_delete
+    permission assign_responsible = project->issue_assign_responsible
 
-    permission comment_create = project->issue_comment_create + assignee
-    permission comment_view = project->issue_comment_view + assignee
-    permission comment_edit = project->issue_comment_edit + assignee
-    permission comment_delete = project->issue_comment_delete + assignee
+    permission comment_create = project->issue_comment_create
+    permission comment_view = project->issue_comment_view
+    permission comment_edit = project->issue_comment_edit
+    permission comment_delete = project->issue_comment_delete
 
-    permission attach_file = project->issue_attach_file + assignee
-    permission file_view = project->file_view + assignee
-    permission file_edit = project->file_edit + assignee
-    permission file_delete = project->file_delete + assignee
+    permission attach_file = project->issue_attach_file
+    permission file_view = project->file_view
+    permission file_edit = project->file_edit
+    permission file_delete = project->file_delete
 
-    permission time_spent_add = project->time_spent_add + assignee
-    permission time_spent_view = project->time_spent_view + assignee
-    permission time_spent_edit = project->time_spent_edit + assignee
-    permission time_spent_delete = project->time_spent_delete + assignee
+    permission time_spent_add = project->time_spent_add
+    permission time_spent_view = project->time_spent_view
+    permission time_spent_edit = project->time_spent_edit
+    permission time_spent_delete = project->time_spent_delete
 }

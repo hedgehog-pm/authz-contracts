@@ -1,5 +1,5 @@
 definition system/system {
-    relation administrator: user/user
+    relation administrator: role/role
 
     relation grant_workspace_create: role/role
     relation grant_role_create: role/role
@@ -17,24 +17,24 @@ definition system/system {
     relation grant_project_role_template_edit: role/role
     relation grant_project_role_template_delete: role/role
 
-    permission super_admin = administrator
+    permission super_admin = administrator->assignees
 
-    permission workspace_create = grant_workspace_create->members + super_admin
+    permission workspace_create = grant_workspace_create->assignees + super_admin
 
-    permission role_create = grant_role_create->members + super_admin
-    permission role_edit = grant_role_edit->members + role_delete + super_admin
-    permission role_view = grant_role_view->members + role_edit + super_admin
-    permission role_delete = grant_role_delete->members + super_admin
-    permission role_assign = grant_role_assign->members + super_admin
-    permission role_unassign = grant_role_unassign->members + super_admin
+    permission role_create = grant_role_create->assignees + super_admin
+    permission role_edit = grant_role_edit->assignees + role_delete + super_admin
+    permission role_view = grant_role_view->assignees + role_edit + super_admin
+    permission role_delete = grant_role_delete->assignees + super_admin
+    permission role_assign = grant_role_assign->assignees + super_admin
+    permission role_unassign = grant_role_unassign->assignees + super_admin
 
-    permission workspace_role_template_create = grant_workspace_role_template_create->members + super_admin
-    permission workspace_role_template_view = grant_workspace_role_template_view->members + workspace_role_template_edit + super_admin
-    permission workspace_role_template_edit = grant_workspace_role_template_edit->members + workspace_role_template_delete + super_admin
-    permission workspace_role_template_delete = grant_workspace_role_template_delete->members + super_admin
+    permission workspace_role_template_create = grant_workspace_role_template_create->assignees + super_admin
+    permission workspace_role_template_view = grant_workspace_role_template_view->assignees + workspace_role_template_edit + super_admin
+    permission workspace_role_template_edit = grant_workspace_role_template_edit->assignees + workspace_role_template_delete + super_admin
+    permission workspace_role_template_delete = grant_workspace_role_template_delete->assignees + super_admin
 
-    permission project_role_template_create = grant_project_role_template_create->members + super_admin
-    permission project_role_template_view = grant_project_role_template_view->members + project_role_template_edit + super_admin
-    permission project_role_template_edit = grant_project_role_template_edit->members + project_role_template_delete + super_admin
-    permission project_role_template_delete = grant_project_role_template_delete->members + super_admin
+    permission project_role_template_create = grant_project_role_template_create->assignees + super_admin
+    permission project_role_template_view = grant_project_role_template_view->assignees + project_role_template_edit + super_admin
+    permission project_role_template_edit = grant_project_role_template_edit->assignees + project_role_template_delete + super_admin
+    permission project_role_template_delete = grant_project_role_template_delete->assignees + super_admin
 }

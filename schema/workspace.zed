@@ -1,9 +1,9 @@
 definition workspace/workspace {
     relation system: system/system
-    relation member: user/user
-    relation owner: user/user
+    relation participant_role: role/role
 
     relation grant_project_create: role/role
+    relation grant_project_manage_all: role/role
     relation grant_project_view_all: role/role
     relation grant_project_edit_all: role/role
     relation grant_project_delete_all: role/role
@@ -25,30 +25,32 @@ definition workspace/workspace {
     relation grant_delete: role/role
 
     permission super_admin = system->super_admin
-    permission is_owner = owner
+    permission is_participant = participant_role->assignees
 
-    permission project_create = grant_project_create->members + is_owner + super_admin
-    permission project_view_all = grant_project_view_all->members + project_edit_all + is_owner + super_admin
-    permission project_edit_all = grant_project_edit_all->members + project_delete_all + is_owner + super_admin
-    permission project_delete_all = grant_project_delete_all->members + is_owner + super_admin
+    // This grant lets a workspace role administer projects without joining them.
+    permission project_manage_all = (is_participant & grant_project_manage_all->assignees) + super_admin
+    permission project_create = (is_participant & grant_project_create->assignees) + super_admin
+    permission project_view_all = (is_participant & grant_project_view_all->assignees) + project_edit_all + super_admin
+    permission project_edit_all = (is_participant & grant_project_edit_all->assignees) + project_delete_all + super_admin
+    permission project_delete_all = (is_participant & grant_project_delete_all->assignees) + project_manage_all
 
-    permission role_view = grant_role_view->members + role_edit + is_owner + super_admin
-    permission role_create = grant_role_create->members + is_owner + super_admin
-    permission role_edit = grant_role_edit->members + role_delete + is_owner + super_admin
-    permission role_delete = grant_role_delete->members + is_owner + super_admin
-    permission role_assign = grant_role_assign->members + is_owner + super_admin
-    permission role_unassign = grant_role_unassign->members + is_owner + super_admin
+    permission role_view = (is_participant & grant_role_view->assignees) + role_edit + super_admin
+    permission role_create = (is_participant & grant_role_create->assignees) + super_admin
+    permission role_edit = (is_participant & grant_role_edit->assignees) + role_delete + super_admin
+    permission role_delete = (is_participant & grant_role_delete->assignees) + super_admin
+    permission role_assign = (is_participant & grant_role_assign->assignees) + super_admin
+    permission role_unassign = (is_participant & grant_role_unassign->assignees) + super_admin
 
-    permission participant_view = grant_participant_view->members + member + is_owner + super_admin
-    permission participant_add = grant_participant_add->members + is_owner + super_admin
-    permission participant_remove = grant_participant_remove->members + is_owner + super_admin
+    permission participant_view = (is_participant & grant_participant_view->assignees) + super_admin
+    permission participant_add = (is_participant & grant_participant_add->assignees) + super_admin
+    permission participant_remove = (is_participant & grant_participant_remove->assignees) + super_admin
 
-    permission invitation_create = grant_invitation_create->members + is_owner + super_admin
-    permission invitation_view = grant_invitation_view->members + invitation_edit + is_owner + super_admin
-    permission invitation_edit = grant_invitation_edit->members + invitation_delete + is_owner + super_admin
-    permission invitation_delete = grant_invitation_delete->members + is_owner + super_admin
+    permission invitation_create = (is_participant & grant_invitation_create->assignees) + super_admin
+    permission invitation_view = (is_participant & grant_invitation_view->assignees) + invitation_edit + super_admin
+    permission invitation_edit = (is_participant & grant_invitation_edit->assignees) + invitation_delete + super_admin
+    permission invitation_delete = (is_participant & grant_invitation_delete->assignees) + super_admin
 
-    permission view = grant_view->members + edit + member + is_owner + super_admin
-    permission edit = grant_edit->members + delete + is_owner + super_admin
-    permission delete = grant_delete->members + is_owner + super_admin
+    permission view = (is_participant & grant_view->assignees) + edit + super_admin
+    permission edit = (is_participant & grant_edit->assignees) + delete + super_admin
+    permission delete = (is_participant & grant_delete->assignees) + super_admin
 }

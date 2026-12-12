@@ -20,12 +20,6 @@ type IssueProjectObjects struct {
 	Project []Project
 }
 
-const IssueAssignee RelationIssue = "assignee"
-
-type IssueAssigneeObjects struct {
-	User []User
-}
-
 type Issue authz.ID
 
 type IssueLookupResult struct {
@@ -65,18 +59,6 @@ func (issue Issue) CreateProjectRelations(ctx context.Context, objects IssueProj
 	}
 	return nil
 }
-func (issue Issue) CreateAssigneeRelations(ctx context.Context, objects IssueAssigneeObjects) error {
-	if len(objects.User) > 0 {
-		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeIssue,
-			ID:   authz.ID(issue),
-		}, authz.Relation(IssueAssignee), TypeUser, authz.IDs(objects.User))
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
 
 func (issue Issue) DeleteProjectRelations(ctx context.Context, objects IssueProjectObjects) error {
 	if len(objects.Project) > 0 {
@@ -100,32 +82,6 @@ func (issue Issue) PurgeProjectRelations(ctx context.Context) error {
 		ResourceType: TypeIssue,
 		ResourceID:   authz.ID(issue),
 		Relation:     authz.Relation(IssueProject),
-	}, authz.DeleteOptions{})
-	return err
-}
-
-func (issue Issue) DeleteAssigneeRelations(ctx context.Context, objects IssueAssigneeObjects) error {
-	if len(objects.User) > 0 {
-		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeIssue,
-			ID:   authz.ID(issue),
-		}, authz.Relation(IssueAssignee), TypeUser, authz.IDs(objects.User))
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// PurgeAssigneeRelations deletes every assignee relationship on this
-// Issue, regardless of subject — clears the relation entirely. Unlike
-// DeleteAssigneeRelations (which revokes the specific subjects you pass),
-// use this when assignee as a whole no longer applies to this Issue.
-func (issue Issue) PurgeAssigneeRelations(ctx context.Context) error {
-	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeIssue,
-		ResourceID:   authz.ID(issue),
-		Relation:     authz.Relation(IssueAssignee),
 	}, authz.DeleteOptions{})
 	return err
 }
@@ -170,41 +126,6 @@ func (issue Issue) ReadProjectProjectRelations(ctx context.Context) ([]IssueProj
 		}
 		rels = append(rels, IssueProjectProjectRelation{
 			ID:            Project(t.ID),
-			SubRelation:   t.SubRelation,
-			CaveatName:    t.CaveatName,
-			CaveatContext: t.CaveatContext,
-			ExpiresAt:     t.ExpiresAt,
-		})
-	}
-	return rels, nil
-}
-
-type IssueAssigneeUserRelation struct {
-	ID            User
-	SubRelation   string
-	CaveatName    string
-	CaveatContext map[string]any
-	ExpiresAt     *time.Time
-}
-
-func (r IssueAssigneeUserRelation) RelationID() User { return r.ID }
-
-func (issue Issue) ReadAssigneeUserRelations(ctx context.Context) ([]IssueAssigneeUserRelation, error) {
-	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeIssue,
-		ID:   authz.ID(issue),
-	}, authz.Relation(IssueAssignee), TypeUser)
-	if err != nil {
-		return nil, err
-	}
-
-	rels := make([]IssueAssigneeUserRelation, 0, len(tuples))
-	for _, t := range tuples {
-		if t.ID == authz.WildcardID {
-			continue
-		}
-		rels = append(rels, IssueAssigneeUserRelation{
-			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
 			CaveatContext: t.CaveatContext,

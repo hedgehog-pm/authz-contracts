@@ -1,5 +1,7 @@
+// Scoped roles for system and workspace assignments. The writer pins
+// each role ID to its owning resource.
 definition role/role {
-    relation member: user/user
+    relation assigned_user: user/user
 
-    permission members = member
+    permission assignees = assigned_user
 }
