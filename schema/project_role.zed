@@ -1,5 +1,5 @@
 // Project role definitions are shared by the projects of one workspace.
-definition role/project_role {
+definition role/projectrole {
     relation workspace: workspace/workspace
 
     // These wildcards encode enabled permissions. Assignments intersect

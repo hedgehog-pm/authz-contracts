@@ -2,8 +2,8 @@ definition project/project {
     relation workspace: workspace/workspace
 
     // These assignments each belong to this project.
-    relation participant_role: role/project_assignment
-    relation role_assignment: role/project_assignment
+    relation participant_role: role/projectassignment
+    relation role_assignment: role/projectassignment
 
     permission super_admin = workspace->super_admin
     permission project_admin = workspace->project_manage_all
