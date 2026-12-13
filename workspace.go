@@ -1086,13 +1086,6 @@ func (workspace Workspace) PurgeRelationsAsSubject(ctx context.Context) error {
 	}, authz.DeleteOptions{}); err != nil {
 		errs = append(errs, fmt.Errorf("purge Workspace as subject of project/project: %w", err))
 	}
-	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("role/projectrole"),
-		SubjectType:  TypeWorkspace,
-		SubjectID:    authz.ID(workspace),
-	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge Workspace as subject of role/projectrole: %w", err))
-	}
 	return errors.Join(errs...)
 }
 

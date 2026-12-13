@@ -16,12 +16,6 @@ const TypeProjectrole authz.Type = "role/projectrole"
 type RelationProjectrole authz.Relation
 type PermissionProjectrole authz.Permission
 
-const ProjectroleWorkspace RelationProjectrole = "workspace"
-
-type ProjectroleWorkspaceObjects struct {
-	Workspace []Workspace
-}
-
 const ProjectroleEnabledView RelationProjectrole = "enabled_view"
 
 type ProjectroleEnabledViewObjects struct {
@@ -519,18 +513,6 @@ func (projectrole Projectrole) ToList() []Projectrole {
 	return []Projectrole{projectrole}
 }
 
-func (projectrole Projectrole) CreateWorkspaceRelations(ctx context.Context, objects ProjectroleWorkspaceObjects) error {
-	if len(objects.Workspace) > 0 {
-		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
-			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleWorkspace), TypeWorkspace, authz.IDs(objects.Workspace))
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
 func (projectrole Projectrole) CreateEnabledViewRelations(ctx context.Context, objects ProjectroleEnabledViewObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
@@ -1517,32 +1499,6 @@ func (projectrole Projectrole) CreateEnabledBoardDeleteRelations(ctx context.Con
 		}
 	}
 	return nil
-}
-
-func (projectrole Projectrole) DeleteWorkspaceRelations(ctx context.Context, objects ProjectroleWorkspaceObjects) error {
-	if len(objects.Workspace) > 0 {
-		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
-			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleWorkspace), TypeWorkspace, authz.IDs(objects.Workspace))
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// PurgeWorkspaceRelations deletes every workspace relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
-// DeleteWorkspaceRelations (which revokes the specific subjects you pass),
-// use this when workspace as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeWorkspaceRelations(ctx context.Context) error {
-	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
-		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleWorkspace),
-	}, authz.DeleteOptions{})
-	return err
 }
 
 func (projectrole Projectrole) DeleteEnabledViewRelations(ctx context.Context, objects ProjectroleEnabledViewObjects) error {
@@ -3221,41 +3177,6 @@ func (projectrole Projectrole) PurgeRelationsAsSubject(ctx context.Context) erro
 		errs = append(errs, fmt.Errorf("purge Projectrole as subject of role/projectassignment: %w", err))
 	}
 	return errors.Join(errs...)
-}
-
-type ProjectroleWorkspaceWorkspaceRelation struct {
-	ID            Workspace
-	SubRelation   string
-	CaveatName    string
-	CaveatContext map[string]any
-	ExpiresAt     *time.Time
-}
-
-func (r ProjectroleWorkspaceWorkspaceRelation) RelationID() Workspace { return r.ID }
-
-func (projectrole Projectrole) ReadWorkspaceWorkspaceRelations(ctx context.Context) ([]ProjectroleWorkspaceWorkspaceRelation, error) {
-	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
-		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleWorkspace), TypeWorkspace)
-	if err != nil {
-		return nil, err
-	}
-
-	rels := make([]ProjectroleWorkspaceWorkspaceRelation, 0, len(tuples))
-	for _, t := range tuples {
-		if t.ID == authz.WildcardID {
-			continue
-		}
-		rels = append(rels, ProjectroleWorkspaceWorkspaceRelation{
-			ID:            Workspace(t.ID),
-			SubRelation:   t.SubRelation,
-			CaveatName:    t.CaveatName,
-			CaveatContext: t.CaveatContext,
-			ExpiresAt:     t.ExpiresAt,
-		})
-	}
-	return rels, nil
 }
 
 type ProjectroleEnabledViewUserRelation struct {
@@ -5890,57 +5811,6 @@ func (projectrole Projectrole) ReadEnabledBoardDeleteUserWildcard(ctx context.Co
 	return ProjectroleEnabledBoardDeleteUserRelation{}, false, nil
 }
 
-const ProjectroleEdit PermissionProjectrole = "edit"
-
-type CheckProjectroleEditInputs struct {
-	User []User
-}
-
-func (projectrole Projectrole) CheckEdit(ctx context.Context, input CheckProjectroleEditInputs) (bool, error) {
-	if len(input.User) == 0 && true {
-		return false, authz.ErrNoInput
-	}
-
-	if len(input.User) > 0 {
-		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
-			Type: TypeProjectrole,
-			ID:   authz.ID(projectrole),
-		}, authz.Permission(ProjectroleEdit), TypeUser, authz.IDs(input.User))
-		if err != nil {
-			return false, err
-		}
-	}
-
-	return true, nil
-}
-
-func LookupEditProjectroleResources(ctx context.Context, input CheckProjectroleEditInputs) (ProjectroleLookupResult, error) {
-
-	if len(input.User) > 0 {
-		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeProjectrole, authz.Permission(ProjectroleEdit),
-			TypeUser, authz.IDs(input.User),
-		)
-		if err != nil {
-			return ProjectroleLookupResult{}, err
-		}
-
-		out := ProjectroleLookupResult{
-			Definite:    authz.FromIDs[Projectrole](result.Definite),
-			Conditional: make([]ProjectroleConditionalLookupEntry, 0, len(result.Conditional)),
-		}
-		for _, c := range result.Conditional {
-			out.Conditional = append(out.Conditional, ProjectroleConditionalLookupEntry{
-				ID:          Projectrole(c.ID),
-				MissingKeys: c.MissingKeys,
-			})
-		}
-		return out, nil
-	}
-
-	return ProjectroleLookupResult{}, nil
-}
-
 const ProjectroleAllowsView PermissionProjectrole = "allows_view"
 
 type CheckProjectroleAllowsViewInputs struct {
@@ -8336,42 +8206,6 @@ func LookupAllowsBoardDeleteProjectroleResources(ctx context.Context, input Chec
 	}
 
 	return ProjectroleLookupResult{}, nil
-}
-
-func (projectrole Projectrole) LookupEditUserSubjects(ctx context.Context) (UserLookupResult, error) {
-
-	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
-		authz.Resource{
-			Type: TypeProjectrole,
-			ID:   authz.ID(projectrole),
-		},
-		authz.Permission(ProjectroleEdit), TypeUser,
-	)
-	if err != nil {
-		return UserLookupResult{}, err
-	}
-
-	out := UserLookupResult{
-		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
-		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
-	}
-	for _, c := range result.Conditional {
-		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
-			ID:          User(c.ID),
-			MissingKeys: c.MissingKeys,
-		})
-	}
-	return out, nil
-}
-
-func (projectrole Projectrole) LookupEditUserWildcardSubjects(ctx context.Context) (bool, error) {
-	return authz.GetEngine(ctx).HasPublicSubject(ctx,
-		authz.Resource{
-			Type: TypeProjectrole,
-			ID:   authz.ID(projectrole),
-		},
-		authz.Permission(ProjectroleEdit), TypeUser,
-	)
 }
 
 func (projectrole Projectrole) LookupAllowsViewUserSubjects(ctx context.Context) (UserLookupResult, error) {

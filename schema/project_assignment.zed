@@ -3,8 +3,6 @@ definition role/projectassignment {
     relation role: role/projectrole
     relation assigned_user: user/user
 
-    permission assignees = assigned_user
-
     permission allows_view = assigned_user & role->allows_view
     permission allows_edit = assigned_user & role->allows_edit
     permission allows_delete = assigned_user & role->allows_delete

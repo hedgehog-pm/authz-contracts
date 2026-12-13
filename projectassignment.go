@@ -235,57 +235,6 @@ func (projectassignment Projectassignment) ReadAssignedUserUserRelations(ctx con
 	return rels, nil
 }
 
-const ProjectassignmentAssignees PermissionProjectassignment = "assignees"
-
-type CheckProjectassignmentAssigneesInputs struct {
-	User []User
-}
-
-func (projectassignment Projectassignment) CheckAssignees(ctx context.Context, input CheckProjectassignmentAssigneesInputs) (bool, error) {
-	if len(input.User) == 0 && true {
-		return false, authz.ErrNoInput
-	}
-
-	if len(input.User) > 0 {
-		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
-			Type: TypeProjectassignment,
-			ID:   authz.ID(projectassignment),
-		}, authz.Permission(ProjectassignmentAssignees), TypeUser, authz.IDs(input.User))
-		if err != nil {
-			return false, err
-		}
-	}
-
-	return true, nil
-}
-
-func LookupAssigneesProjectassignmentResources(ctx context.Context, input CheckProjectassignmentAssigneesInputs) (ProjectassignmentLookupResult, error) {
-
-	if len(input.User) > 0 {
-		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeProjectassignment, authz.Permission(ProjectassignmentAssignees),
-			TypeUser, authz.IDs(input.User),
-		)
-		if err != nil {
-			return ProjectassignmentLookupResult{}, err
-		}
-
-		out := ProjectassignmentLookupResult{
-			Definite:    authz.FromIDs[Projectassignment](result.Definite),
-			Conditional: make([]ProjectassignmentConditionalLookupEntry, 0, len(result.Conditional)),
-		}
-		for _, c := range result.Conditional {
-			out.Conditional = append(out.Conditional, ProjectassignmentConditionalLookupEntry{
-				ID:          Projectassignment(c.ID),
-				MissingKeys: c.MissingKeys,
-			})
-		}
-		return out, nil
-	}
-
-	return ProjectassignmentLookupResult{}, nil
-}
-
 const ProjectassignmentAllowsView PermissionProjectassignment = "allows_view"
 
 type CheckProjectassignmentAllowsViewInputs struct {
@@ -2681,42 +2630,6 @@ func LookupAllowsBoardDeleteProjectassignmentResources(ctx context.Context, inpu
 	}
 
 	return ProjectassignmentLookupResult{}, nil
-}
-
-func (projectassignment Projectassignment) LookupAssigneesUserSubjects(ctx context.Context) (UserLookupResult, error) {
-
-	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
-		authz.Resource{
-			Type: TypeProjectassignment,
-			ID:   authz.ID(projectassignment),
-		},
-		authz.Permission(ProjectassignmentAssignees), TypeUser,
-	)
-	if err != nil {
-		return UserLookupResult{}, err
-	}
-
-	out := UserLookupResult{
-		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
-		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
-	}
-	for _, c := range result.Conditional {
-		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
-			ID:          User(c.ID),
-			MissingKeys: c.MissingKeys,
-		})
-	}
-	return out, nil
-}
-
-func (projectassignment Projectassignment) LookupAssigneesUserWildcardSubjects(ctx context.Context) (bool, error) {
-	return authz.GetEngine(ctx).HasPublicSubject(ctx,
-		authz.Resource{
-			Type: TypeProjectassignment,
-			ID:   authz.ID(projectassignment),
-		},
-		authz.Permission(ProjectassignmentAssignees), TypeUser,
-	)
 }
 
 func (projectassignment Projectassignment) LookupAllowsViewUserSubjects(ctx context.Context) (UserLookupResult, error) {

@@ -52,6 +52,13 @@ func (user User) PurgeRelationsAsSubject(ctx context.Context) error {
 	eng := authz.GetEngine(ctx)
 	var errs []error
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: authz.Type("project/project"),
+		SubjectType:  TypeUser,
+		SubjectID:    authz.ID(user),
+	}, authz.DeleteOptions{}); err != nil {
+		errs = append(errs, fmt.Errorf("purge User as subject of project/project: %w", err))
+	}
+	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
 		ResourceType: authz.Type("role/projectassignment"),
 		SubjectType:  TypeUser,
 		SubjectID:    authz.ID(user),

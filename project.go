@@ -6,8 +6,6 @@ import (
 	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
 
 	"context"
-	"errors"
-	"fmt"
 	"time"
 )
 
@@ -22,10 +20,16 @@ type ProjectWorkspaceObjects struct {
 	Workspace []Workspace
 }
 
-const ProjectParticipantRole RelationProject = "participant_role"
+const ProjectOwner RelationProject = "owner"
 
-type ProjectParticipantRoleObjects struct {
-	Projectassignment []Projectassignment
+type ProjectOwnerObjects struct {
+	User []User
+}
+
+const ProjectParticipant RelationProject = "participant"
+
+type ProjectParticipantObjects struct {
+	User []User
 }
 
 const ProjectRoleAssignment RelationProject = "role_assignment"
@@ -73,12 +77,24 @@ func (project Project) CreateWorkspaceRelations(ctx context.Context, objects Pro
 	}
 	return nil
 }
-func (project Project) CreateParticipantRoleRelations(ctx context.Context, objects ProjectParticipantRoleObjects) error {
-	if len(objects.Projectassignment) > 0 {
+func (project Project) CreateOwnerRelations(ctx context.Context, objects ProjectOwnerObjects) error {
+	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
-		}, authz.Relation(ProjectParticipantRole), TypeProjectassignment, authz.IDs(objects.Projectassignment))
+		}, authz.Relation(ProjectOwner), TypeUser, authz.IDs(objects.User))
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (project Project) CreateParticipantRelations(ctx context.Context, objects ProjectParticipantObjects) error {
+	if len(objects.User) > 0 {
+		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Relation(ProjectParticipant), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
@@ -124,12 +140,12 @@ func (project Project) PurgeWorkspaceRelations(ctx context.Context) error {
 	return err
 }
 
-func (project Project) DeleteParticipantRoleRelations(ctx context.Context, objects ProjectParticipantRoleObjects) error {
-	if len(objects.Projectassignment) > 0 {
+func (project Project) DeleteOwnerRelations(ctx context.Context, objects ProjectOwnerObjects) error {
+	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
-		}, authz.Relation(ProjectParticipantRole), TypeProjectassignment, authz.IDs(objects.Projectassignment))
+		}, authz.Relation(ProjectOwner), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
@@ -137,15 +153,41 @@ func (project Project) DeleteParticipantRoleRelations(ctx context.Context, objec
 	return nil
 }
 
-// PurgeParticipantRoleRelations deletes every participant_role relationship on this
+// PurgeOwnerRelations deletes every owner relationship on this
 // Project, regardless of subject — clears the relation entirely. Unlike
-// DeleteParticipantRoleRelations (which revokes the specific subjects you pass),
-// use this when participant_role as a whole no longer applies to this Project.
-func (project Project) PurgeParticipantRoleRelations(ctx context.Context) error {
+// DeleteOwnerRelations (which revokes the specific subjects you pass),
+// use this when owner as a whole no longer applies to this Project.
+func (project Project) PurgeOwnerRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
 		ResourceType: TypeProject,
 		ResourceID:   authz.ID(project),
-		Relation:     authz.Relation(ProjectParticipantRole),
+		Relation:     authz.Relation(ProjectOwner),
+	}, authz.DeleteOptions{})
+	return err
+}
+
+func (project Project) DeleteParticipantRelations(ctx context.Context, objects ProjectParticipantObjects) error {
+	if len(objects.User) > 0 {
+		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Relation(ProjectParticipant), TypeUser, authz.IDs(objects.User))
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// PurgeParticipantRelations deletes every participant relationship on this
+// Project, regardless of subject — clears the relation entirely. Unlike
+// DeleteParticipantRelations (which revokes the specific subjects you pass),
+// use this when participant as a whole no longer applies to this Project.
+func (project Project) PurgeParticipantRelations(ctx context.Context) error {
+	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: TypeProject,
+		ResourceID:   authz.ID(project),
+		Relation:     authz.Relation(ProjectParticipant),
 	}, authz.DeleteOptions{})
 	return err
 }
@@ -190,25 +232,6 @@ func (project Project) PurgeRelations(ctx context.Context) error {
 	return err
 }
 
-// PurgeRelationsAsSubject deletes every relationship where this Project is the
-// subject, across the resource types whose schema allows Project as a subject.
-// One transactional delete per referencing resource type; failures are
-// accumulated (errors.Join) and the rest still run — re-run on error
-// (idempotent). Use it when this Project is deleted from your store,
-// alongside PurgeRelations if Project also has relations.
-func (project Project) PurgeRelationsAsSubject(ctx context.Context) error {
-	eng := authz.GetEngine(ctx)
-	var errs []error
-	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("issue/issue"),
-		SubjectType:  TypeProject,
-		SubjectID:    authz.ID(project),
-	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge Project as subject of issue/issue: %w", err))
-	}
-	return errors.Join(errs...)
-}
-
 type ProjectWorkspaceWorkspaceRelation struct {
 	ID            Workspace
 	SubRelation   string
@@ -244,32 +267,67 @@ func (project Project) ReadWorkspaceWorkspaceRelations(ctx context.Context) ([]P
 	return rels, nil
 }
 
-type ProjectParticipantRoleProjectassignmentRelation struct {
-	ID            Projectassignment
+type ProjectOwnerUserRelation struct {
+	ID            User
 	SubRelation   string
 	CaveatName    string
 	CaveatContext map[string]any
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectParticipantRoleProjectassignmentRelation) RelationID() Projectassignment { return r.ID }
+func (r ProjectOwnerUserRelation) RelationID() User { return r.ID }
 
-func (project Project) ReadParticipantRoleProjectassignmentRelations(ctx context.Context) ([]ProjectParticipantRoleProjectassignmentRelation, error) {
+func (project Project) ReadOwnerUserRelations(ctx context.Context) ([]ProjectOwnerUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
 		Type: TypeProject,
 		ID:   authz.ID(project),
-	}, authz.Relation(ProjectParticipantRole), TypeProjectassignment)
+	}, authz.Relation(ProjectOwner), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectParticipantRoleProjectassignmentRelation, 0, len(tuples))
+	rels := make([]ProjectOwnerUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectParticipantRoleProjectassignmentRelation{
-			ID:            Projectassignment(t.ID),
+		rels = append(rels, ProjectOwnerUserRelation{
+			ID:            User(t.ID),
+			SubRelation:   t.SubRelation,
+			CaveatName:    t.CaveatName,
+			CaveatContext: t.CaveatContext,
+			ExpiresAt:     t.ExpiresAt,
+		})
+	}
+	return rels, nil
+}
+
+type ProjectParticipantUserRelation struct {
+	ID            User
+	SubRelation   string
+	CaveatName    string
+	CaveatContext map[string]any
+	ExpiresAt     *time.Time
+}
+
+func (r ProjectParticipantUserRelation) RelationID() User { return r.ID }
+
+func (project Project) ReadParticipantUserRelations(ctx context.Context) ([]ProjectParticipantUserRelation, error) {
+	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
+		Type: TypeProject,
+		ID:   authz.ID(project),
+	}, authz.Relation(ProjectParticipant), TypeUser)
+	if err != nil {
+		return nil, err
+	}
+
+	rels := make([]ProjectParticipantUserRelation, 0, len(tuples))
+	for _, t := range tuples {
+		if t.ID == authz.WildcardID {
+			continue
+		}
+		rels = append(rels, ProjectParticipantUserRelation{
+			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
 			CaveatContext: t.CaveatContext,

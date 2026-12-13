@@ -1,73 +1,73 @@
 definition project/project {
     relation workspace: workspace/workspace
 
-    // These assignments each belong to this project.
-    relation participant_role: role/projectassignment
+    relation owner: user/user
+    relation participant: user/user
     relation role_assignment: role/projectassignment
 
     permission super_admin = workspace->super_admin
-    permission project_admin = workspace->project_manage_all
-    permission is_participant = participant_role->assignees & workspace->is_participant
+    permission project_admin = owner + workspace->project_manage_all
+    permission is_participant = participant + owner
 
-    permission view = (participant_role->allows_view + role_assignment->allows_view & is_participant) + workspace->project_view_all + edit + project_admin
-    permission edit = (participant_role->allows_edit + role_assignment->allows_edit & is_participant) + workspace->project_edit_all + delete + project_admin
-    permission delete = (participant_role->allows_delete + role_assignment->allows_delete & is_participant) + workspace->project_delete_all + project_admin
+    permission view = is_participant + workspace->project_view_all + edit + project_admin
+    permission edit = (role_assignment->allows_edit & is_participant) + workspace->project_edit_all + delete + project_admin
+    permission delete = (role_assignment->allows_delete & is_participant) + workspace->project_delete_all + project_admin
 
-    permission participant_view = (participant_role->allows_participant_view + role_assignment->allows_participant_view & is_participant) + project_admin
-    permission participant_add = (participant_role->allows_participant_add + role_assignment->allows_participant_add & is_participant) + project_admin
-    permission participant_remove = (participant_role->allows_participant_remove + role_assignment->allows_participant_remove & is_participant) + project_admin
+    permission participant_view = is_participant + project_admin
+    permission participant_add = (role_assignment->allows_participant_add & is_participant) + project_admin
+    permission participant_remove = (role_assignment->allows_participant_remove & is_participant) + project_admin
 
     // These permissions apply to role assignments in this project.
-    permission role_view = (participant_role->allows_role_view + role_assignment->allows_role_view & is_participant) + project_admin
-    permission role_assign = (participant_role->allows_role_assign + role_assignment->allows_role_assign & is_participant) + project_admin
-    permission role_unassign = (participant_role->allows_role_unassign + role_assignment->allows_role_unassign & is_participant) + project_admin
+    permission role_view = (role_assignment->allows_role_view & is_participant) + project_admin
+    permission role_assign = (role_assignment->allows_role_assign & is_participant) + project_admin
+    permission role_unassign = (role_assignment->allows_role_unassign & is_participant) + project_admin
 
-    permission issue_create = (participant_role->allows_issue_create + role_assignment->allows_issue_create & is_participant) + project_admin
-    permission issue_view = (participant_role->allows_issue_view + role_assignment->allows_issue_view & is_participant) + issue_edit + project_admin
-    permission issue_edit = (participant_role->allows_issue_edit + role_assignment->allows_issue_edit & is_participant) + issue_delete + project_admin
-    permission issue_delete = (participant_role->allows_issue_delete + role_assignment->allows_issue_delete & is_participant) + project_admin
+    permission issue_create = (role_assignment->allows_issue_create & is_participant) + project_admin
+    permission issue_view = view + issue_edit + project_admin
+    permission issue_edit = (role_assignment->allows_issue_edit & is_participant) + issue_delete + project_admin
+    permission issue_delete = (role_assignment->allows_issue_delete & is_participant) + project_admin
 
-    permission issue_comment_create = (participant_role->allows_issue_comment_create + role_assignment->allows_issue_comment_create & is_participant) + project_admin
-    permission issue_comment_view = (participant_role->allows_issue_comment_view + role_assignment->allows_issue_comment_view & is_participant) + issue_comment_edit + project_admin
-    permission issue_comment_edit = (participant_role->allows_issue_comment_edit + role_assignment->allows_issue_comment_edit & is_participant) + issue_comment_delete + project_admin
-    permission issue_comment_delete = (participant_role->allows_issue_comment_delete + role_assignment->allows_issue_comment_delete & is_participant) + project_admin
+    permission issue_comment_create = (role_assignment->allows_issue_comment_create & is_participant) + project_admin
+    permission issue_comment_view = (role_assignment->allows_issue_comment_view & is_participant) + issue_comment_edit + project_admin
+    permission issue_comment_edit = (role_assignment->allows_issue_comment_edit & is_participant) + issue_comment_delete + project_admin
+    permission issue_comment_delete = (role_assignment->allows_issue_comment_delete & is_participant) + project_admin
 
-    permission issue_assign_responsible = (participant_role->allows_issue_assign_responsible + role_assignment->allows_issue_assign_responsible & is_participant) + project_admin
+    permission issue_assign_responsible = (role_assignment->allows_issue_assign_responsible & is_participant) + project_admin
 
-    permission issue_attach_file = (participant_role->allows_issue_attach_file + role_assignment->allows_issue_attach_file & is_participant) + project_admin
+    permission issue_attach_file = (role_assignment->allows_issue_attach_file & is_participant) + project_admin
 
-    permission module_create = (participant_role->allows_module_create + role_assignment->allows_module_create & is_participant) + project_admin
-    permission module_view = (participant_role->allows_module_view + role_assignment->allows_module_view & is_participant) + module_edit + project_admin
-    permission module_edit = (participant_role->allows_module_edit + role_assignment->allows_module_edit & is_participant) + module_delete + project_admin
-    permission module_delete = (participant_role->allows_module_delete + role_assignment->allows_module_delete & is_participant) + project_admin
+    permission module_create = (role_assignment->allows_module_create & is_participant) + project_admin
+    permission module_view = (role_assignment->allows_module_view & is_participant) + module_edit + project_admin
+    permission module_edit = (role_assignment->allows_module_edit & is_participant) + module_delete + project_admin
+    permission module_delete = (role_assignment->allows_module_delete & is_participant) + project_admin
 
-    permission wiki_create = (participant_role->allows_wiki_create + role_assignment->allows_wiki_create & is_participant) + project_admin
-    permission wiki_view = (participant_role->allows_wiki_view + role_assignment->allows_wiki_view & is_participant) + wiki_edit + project_admin
-    permission wiki_edit = (participant_role->allows_wiki_edit + role_assignment->allows_wiki_edit & is_participant) + wiki_delete + project_admin
-    permission wiki_delete = (participant_role->allows_wiki_delete + role_assignment->allows_wiki_delete & is_participant) + project_admin
+    permission wiki_create = (role_assignment->allows_wiki_create & is_participant) + project_admin
+    permission wiki_view = (role_assignment->allows_wiki_view & is_participant) + wiki_edit + project_admin
+    permission wiki_edit = (role_assignment->allows_wiki_edit & is_participant) + wiki_delete + project_admin
+    permission wiki_delete = (role_assignment->allows_wiki_delete & is_participant) + project_admin
 
-    permission file_create = (participant_role->allows_file_create + role_assignment->allows_file_create & is_participant) + project_admin
-    permission file_view = (participant_role->allows_file_view + role_assignment->allows_file_view & is_participant) + file_edit + project_admin
-    permission file_edit = (participant_role->allows_file_edit + role_assignment->allows_file_edit & is_participant) + file_delete + project_admin
-    permission file_delete = (participant_role->allows_file_delete + role_assignment->allows_file_delete & is_participant) + project_admin
+    permission file_create = (role_assignment->allows_file_create & is_participant) + project_admin
+    permission file_view = (role_assignment->allows_file_view & is_participant) + file_edit + project_admin
+    permission file_edit = (role_assignment->allows_file_edit & is_participant) + file_delete + project_admin
+    permission file_delete = (role_assignment->allows_file_delete & is_participant) + project_admin
 
-    permission invitation_create = (participant_role->allows_invitation_create + role_assignment->allows_invitation_create & is_participant) + project_admin
-    permission invitation_view = (participant_role->allows_invitation_view + role_assignment->allows_invitation_view & is_participant) + invitation_edit + project_admin
-    permission invitation_edit = (participant_role->allows_invitation_edit + role_assignment->allows_invitation_edit & is_participant) + invitation_delete + project_admin
-    permission invitation_delete = (participant_role->allows_invitation_delete + role_assignment->allows_invitation_delete & is_participant) + project_admin
+    permission invitation_create = (role_assignment->allows_invitation_create & is_participant) + project_admin
+    permission invitation_view = (role_assignment->allows_invitation_view & is_participant) + invitation_edit + project_admin
+    permission invitation_edit = (role_assignment->allows_invitation_edit & is_participant) + invitation_delete + project_admin
+    permission invitation_delete = (role_assignment->allows_invitation_delete & is_participant) + project_admin
 
-    permission file_comment_create = (participant_role->allows_file_comment_create + role_assignment->allows_file_comment_create & is_participant) + project_admin
-    permission file_comment_view = (participant_role->allows_file_comment_view + role_assignment->allows_file_comment_view & is_participant) + file_comment_edit + project_admin
-    permission file_comment_edit = (participant_role->allows_file_comment_edit + role_assignment->allows_file_comment_edit & is_participant) + file_comment_delete + project_admin
-    permission file_comment_delete = (participant_role->allows_file_comment_delete + role_assignment->allows_file_comment_delete & is_participant) + project_admin
+    permission file_comment_create = (role_assignment->allows_file_comment_create & is_participant) + project_admin
+    permission file_comment_view = (role_assignment->allows_file_comment_view & is_participant) + file_comment_edit + project_admin
+    permission file_comment_edit = (role_assignment->allows_file_comment_edit & is_participant) + file_comment_delete + project_admin
+    permission file_comment_delete = (role_assignment->allows_file_comment_delete & is_participant) + project_admin
 
-    permission time_spent_add = (participant_role->allows_time_spent_add + role_assignment->allows_time_spent_add & is_participant) + project_admin
-    permission time_spent_view = (participant_role->allows_time_spent_view + role_assignment->allows_time_spent_view & is_participant) + time_spent_edit + project_admin
-    permission time_spent_edit = (participant_role->allows_time_spent_edit + role_assignment->allows_time_spent_edit & is_participant) + time_spent_delete + project_admin
-    permission time_spent_delete = (participant_role->allows_time_spent_delete + role_assignment->allows_time_spent_delete & is_participant) + project_admin
+    permission time_spent_add = (role_assignment->allows_time_spent_add & is_participant) + project_admin
+    permission time_spent_view = (role_assignment->allows_time_spent_view & is_participant) + time_spent_edit + project_admin
+    permission time_spent_edit = (role_assignment->allows_time_spent_edit & is_participant) + time_spent_delete + project_admin
+    permission time_spent_delete = (role_assignment->allows_time_spent_delete & is_participant) + project_admin
 
-    permission board_create = (participant_role->allows_board_create + role_assignment->allows_board_create & is_participant) + project_admin
-    permission board_view = (participant_role->allows_board_view + role_assignment->allows_board_view & is_participant) + board_edit + project_admin
-    permission board_edit = (participant_role->allows_board_edit + role_assignment->allows_board_edit & is_participant) + board_delete + project_admin
-    permission board_delete = (participant_role->allows_board_delete + role_assignment->allows_board_delete & is_participant) + project_admin
+    permission board_create = (role_assignment->allows_board_create & is_participant) + project_admin
+    permission board_view = (role_assignment->allows_board_view & is_participant) + board_edit + project_admin
+    permission board_edit = (role_assignment->allows_board_edit & is_participant) + board_delete + project_admin
+    permission board_delete = (role_assignment->allows_board_delete & is_participant) + project_admin
 }
