@@ -3,43 +3,15 @@ definition role/projectassignment {
     relation role: role/projectrole
     relation assigned_user: user/user
 
-    permission allows_participant_add = assigned_user & role->allows_participant_add
-    permission allows_participant_remove = assigned_user & role->allows_participant_remove
-    permission allows_issue_create = assigned_user & role->allows_issue_create
-    permission allows_issue_edit = assigned_user & role->allows_issue_edit
-    permission allows_issue_delete = assigned_user & role->allows_issue_delete
-    permission allows_module_create = assigned_user & role->allows_module_create
-    permission allows_module_view = assigned_user & role->allows_module_view
-    permission allows_module_edit = assigned_user & role->allows_module_edit
-    permission allows_module_delete = assigned_user & role->allows_module_delete
-    permission allows_wiki_create = assigned_user & role->allows_wiki_create
-    permission allows_wiki_view = assigned_user & role->allows_wiki_view
-    permission allows_wiki_edit = assigned_user & role->allows_wiki_edit
-    permission allows_wiki_delete = assigned_user & role->allows_wiki_delete
-    permission allows_file_create = assigned_user & role->allows_file_create
-    permission allows_file_view = assigned_user & role->allows_file_view
-    permission allows_file_edit = assigned_user & role->allows_file_edit
-    permission allows_file_delete = assigned_user & role->allows_file_delete
-    permission allows_invitation_create = assigned_user & role->allows_invitation_create
-    permission allows_invitation_view = assigned_user & role->allows_invitation_view
-    permission allows_invitation_edit = assigned_user & role->allows_invitation_edit
-    permission allows_invitation_delete = assigned_user & role->allows_invitation_delete
-    permission allows_issue_comment_create = assigned_user & role->allows_issue_comment_create
-    permission allows_issue_comment_view = assigned_user & role->allows_issue_comment_view
-    permission allows_issue_comment_edit = assigned_user & role->allows_issue_comment_edit
-    permission allows_issue_comment_delete = assigned_user & role->allows_issue_comment_delete
-    permission allows_file_comment_create = assigned_user & role->allows_file_comment_create
-    permission allows_file_comment_view = assigned_user & role->allows_file_comment_view
-    permission allows_file_comment_edit = assigned_user & role->allows_file_comment_edit
-    permission allows_file_comment_delete = assigned_user & role->allows_file_comment_delete
-    permission allows_time_spent_add = assigned_user & role->allows_time_spent_add
-    permission allows_time_spent_view = assigned_user & role->allows_time_spent_view
-    permission allows_time_spent_edit = assigned_user & role->allows_time_spent_edit
-    permission allows_time_spent_delete = assigned_user & role->allows_time_spent_delete
-    permission allows_issue_assign_responsible = assigned_user & role->allows_issue_assign_responsible
-    permission allows_issue_attach_file = assigned_user & role->allows_issue_attach_file
-    permission allows_board_create = assigned_user & role->allows_board_create
+    permission allows_task_create = assigned_user & role->allows_task_create
+    permission allows_task_edit = assigned_user & role->allows_task_edit
+    permission allows_task_delete = assigned_user & role->allows_task_delete
     permission allows_board_view = assigned_user & role->allows_board_view
-    permission allows_board_edit = assigned_user & role->allows_board_edit
-    permission allows_board_delete = assigned_user & role->allows_board_delete
+    permission allows_board_manage = assigned_user & role->allows_board_manage
+    permission allows_module_view = assigned_user & role->allows_module_view
+    permission allows_module_manage = assigned_user & role->allows_module_manage
+    permission allows_worklog_view = assigned_user & role->allows_worklog_view
+    permission allows_worklog_create = assigned_user & role->allows_worklog_create
+    permission allows_worklog_edit = assigned_user & role->allows_worklog_edit
+    permission allows_worklog_delete = assigned_user & role->allows_worklog_delete
 }

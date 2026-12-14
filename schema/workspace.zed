@@ -3,11 +3,7 @@ definition workspace/workspace {
     relation administrator: user/user
     relation participant: user/user
 
-    permission super_admin = system->super_admin
-    permission admin = administrator + super_admin
-    permission is_participant = participant + administrator
-
-    permission role_template_view = admin
-    permission role_manage = admin
-    permission project_create = admin
+    permission role_template_view = administrator
+    permission role_manage = administrator
+    permission project_create = administrator
 }

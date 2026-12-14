@@ -156,57 +156,6 @@ func (system System) ReadAdministratorUserRelations(ctx context.Context) ([]Syst
 	return rels, nil
 }
 
-const SystemSuperAdmin PermissionSystem = "super_admin"
-
-type CheckSystemSuperAdminInputs struct {
-	User []User
-}
-
-func (system System) CheckSuperAdmin(ctx context.Context, input CheckSystemSuperAdminInputs) (bool, error) {
-	if len(input.User) == 0 && true {
-		return false, authz.ErrNoInput
-	}
-
-	if len(input.User) > 0 {
-		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
-			Type: TypeSystem,
-			ID:   authz.ID(system),
-		}, authz.Permission(SystemSuperAdmin), TypeUser, authz.IDs(input.User))
-		if err != nil {
-			return false, err
-		}
-	}
-
-	return true, nil
-}
-
-func LookupSuperAdminSystemResources(ctx context.Context, input CheckSystemSuperAdminInputs) (SystemLookupResult, error) {
-
-	if len(input.User) > 0 {
-		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeSystem, authz.Permission(SystemSuperAdmin),
-			TypeUser, authz.IDs(input.User),
-		)
-		if err != nil {
-			return SystemLookupResult{}, err
-		}
-
-		out := SystemLookupResult{
-			Definite:    authz.FromIDs[System](result.Definite),
-			Conditional: make([]SystemConditionalLookupEntry, 0, len(result.Conditional)),
-		}
-		for _, c := range result.Conditional {
-			out.Conditional = append(out.Conditional, SystemConditionalLookupEntry{
-				ID:          System(c.ID),
-				MissingKeys: c.MissingKeys,
-			})
-		}
-		return out, nil
-	}
-
-	return SystemLookupResult{}, nil
-}
-
 const SystemRoleTemplateManage PermissionSystem = "role_template_manage"
 
 type CheckSystemRoleTemplateManageInputs struct {
@@ -256,42 +205,6 @@ func LookupRoleTemplateManageSystemResources(ctx context.Context, input CheckSys
 	}
 
 	return SystemLookupResult{}, nil
-}
-
-func (system System) LookupSuperAdminUserSubjects(ctx context.Context) (UserLookupResult, error) {
-
-	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
-		authz.Resource{
-			Type: TypeSystem,
-			ID:   authz.ID(system),
-		},
-		authz.Permission(SystemSuperAdmin), TypeUser,
-	)
-	if err != nil {
-		return UserLookupResult{}, err
-	}
-
-	out := UserLookupResult{
-		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
-		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
-	}
-	for _, c := range result.Conditional {
-		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
-			ID:          User(c.ID),
-			MissingKeys: c.MissingKeys,
-		})
-	}
-	return out, nil
-}
-
-func (system System) LookupSuperAdminUserWildcardSubjects(ctx context.Context) (bool, error) {
-	return authz.GetEngine(ctx).HasPublicSubject(ctx,
-		authz.Resource{
-			Type: TypeSystem,
-			ID:   authz.ID(system),
-		},
-		authz.Permission(SystemSuperAdmin), TypeUser,
-	)
 }
 
 func (system System) LookupRoleTemplateManageUserSubjects(ctx context.Context) (UserLookupResult, error) {
