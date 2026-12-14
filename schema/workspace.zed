@@ -1,56 +1,13 @@
 definition workspace/workspace {
     relation system: system/system
-    relation participant_role: role/role
-
-    relation grant_project_create: role/role
-    relation grant_project_manage_all: role/role
-    relation grant_project_view_all: role/role
-    relation grant_project_edit_all: role/role
-    relation grant_project_delete_all: role/role
-    relation grant_role_view: role/role
-    relation grant_role_create: role/role
-    relation grant_role_edit: role/role
-    relation grant_role_delete: role/role
-    relation grant_role_assign: role/role
-    relation grant_role_unassign: role/role
-    relation grant_participant_view: role/role
-    relation grant_participant_add: role/role
-    relation grant_participant_remove: role/role
-    relation grant_invitation_create: role/role
-    relation grant_invitation_view: role/role
-    relation grant_invitation_edit: role/role
-    relation grant_invitation_delete: role/role
-    relation grant_view: role/role
-    relation grant_edit: role/role
-    relation grant_delete: role/role
+    relation administrator: user/user
+    relation participant: user/user
 
     permission super_admin = system->super_admin
-    permission is_participant = participant_role->assignees
+    permission admin = administrator + super_admin
+    permission is_participant = participant + administrator
 
-    // This grant lets a workspace role administer projects without joining them.
-    permission project_manage_all = (is_participant & grant_project_manage_all->assignees) + super_admin
-    permission project_create = (is_participant & grant_project_create->assignees) + super_admin
-    permission project_view_all = (is_participant & grant_project_view_all->assignees) + project_edit_all + super_admin
-    permission project_edit_all = (is_participant & grant_project_edit_all->assignees) + project_delete_all + super_admin
-    permission project_delete_all = (is_participant & grant_project_delete_all->assignees) + project_manage_all
-
-    permission role_view = (is_participant & grant_role_view->assignees) + role_edit + super_admin
-    permission role_create = (is_participant & grant_role_create->assignees) + super_admin
-    permission role_edit = (is_participant & grant_role_edit->assignees) + role_delete + super_admin
-    permission role_delete = (is_participant & grant_role_delete->assignees) + super_admin
-    permission role_assign = (is_participant & grant_role_assign->assignees) + super_admin
-    permission role_unassign = (is_participant & grant_role_unassign->assignees) + super_admin
-
-    permission participant_view = (is_participant & grant_participant_view->assignees) + super_admin
-    permission participant_add = (is_participant & grant_participant_add->assignees) + super_admin
-    permission participant_remove = (is_participant & grant_participant_remove->assignees) + super_admin
-
-    permission invitation_create = (is_participant & grant_invitation_create->assignees) + super_admin
-    permission invitation_view = (is_participant & grant_invitation_view->assignees) + invitation_edit + super_admin
-    permission invitation_edit = (is_participant & grant_invitation_edit->assignees) + invitation_delete + super_admin
-    permission invitation_delete = (is_participant & grant_invitation_delete->assignees) + super_admin
-
-    permission view = (is_participant & grant_view->assignees) + edit + super_admin
-    permission edit = (is_participant & grant_edit->assignees) + delete + super_admin
-    permission delete = (is_participant & grant_delete->assignees) + super_admin
+    permission role_template_view = admin
+    permission role_manage = admin
+    permission project_create = admin
 }

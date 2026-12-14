@@ -2,17 +2,9 @@
 definition role/projectrole {
     // These wildcards encode enabled permissions. Assignments intersect
     // each capability with the users assigned in one project.
-    relation enabled_view: user/user:*
-    relation enabled_edit: user/user:*
-    relation enabled_delete: user/user:*
-    relation enabled_participant_view: user/user:*
     relation enabled_participant_add: user/user:*
     relation enabled_participant_remove: user/user:*
-    relation enabled_role_view: user/user:*
-    relation enabled_role_assign: user/user:*
-    relation enabled_role_unassign: user/user:*
     relation enabled_issue_create: user/user:*
-    relation enabled_issue_view: user/user:*
     relation enabled_issue_edit: user/user:*
     relation enabled_issue_delete: user/user:*
     relation enabled_module_create: user/user:*
@@ -50,17 +42,9 @@ definition role/projectrole {
     relation enabled_board_edit: user/user:*
     relation enabled_board_delete: user/user:*
 
-    permission allows_view = enabled_view
-    permission allows_edit = enabled_edit
-    permission allows_delete = enabled_delete
-    permission allows_participant_view = enabled_participant_view
     permission allows_participant_add = enabled_participant_add
     permission allows_participant_remove = enabled_participant_remove
-    permission allows_role_view = enabled_role_view
-    permission allows_role_assign = enabled_role_assign
-    permission allows_role_unassign = enabled_role_unassign
     permission allows_issue_create = enabled_issue_create
-    permission allows_issue_view = enabled_issue_view
     permission allows_issue_edit = enabled_issue_edit
     permission allows_issue_delete = enabled_issue_delete
     permission allows_module_create = enabled_module_create

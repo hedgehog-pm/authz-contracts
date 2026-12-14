@@ -1,7 +1,0 @@
-// Scoped roles for system and workspace assignments. The writer pins
-// each role ID to its owning resource.
-definition role/role {
-    relation assigned_user: user/user
-
-    permission assignees = assigned_user
-}

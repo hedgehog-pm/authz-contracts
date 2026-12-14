@@ -1,7 +1,6 @@
 use import
 
 import "user.zed"
-import "role.zed"
 import "project_role.zed"
 import "project_assignment.zed"
 import "system.zed"

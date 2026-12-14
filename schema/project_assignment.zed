@@ -3,17 +3,9 @@ definition role/projectassignment {
     relation role: role/projectrole
     relation assigned_user: user/user
 
-    permission allows_view = assigned_user & role->allows_view
-    permission allows_edit = assigned_user & role->allows_edit
-    permission allows_delete = assigned_user & role->allows_delete
-    permission allows_participant_view = assigned_user & role->allows_participant_view
     permission allows_participant_add = assigned_user & role->allows_participant_add
     permission allows_participant_remove = assigned_user & role->allows_participant_remove
-    permission allows_role_view = assigned_user & role->allows_role_view
-    permission allows_role_assign = assigned_user & role->allows_role_assign
-    permission allows_role_unassign = assigned_user & role->allows_role_unassign
     permission allows_issue_create = assigned_user & role->allows_issue_create
-    permission allows_issue_view = assigned_user & role->allows_issue_view
     permission allows_issue_edit = assigned_user & role->allows_issue_edit
     permission allows_issue_delete = assigned_user & role->allows_issue_delete
     permission allows_module_create = assigned_user & role->allows_module_create
