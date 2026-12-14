@@ -1,0 +1,5 @@
+definition system/system {
+    relation administrator: user/user
+
+    permission role_template_manage = administrator
+}

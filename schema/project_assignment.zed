@@ -1,0 +1,17 @@
+// One assignment object per project and role definition.
+definition role/projectassignment {
+    relation role: role/projectrole
+    relation assigned_user: user/user
+
+    permission allows_task_create = assigned_user & role->allows_task_create
+    permission allows_task_edit = assigned_user & role->allows_task_edit
+    permission allows_task_delete = assigned_user & role->allows_task_delete
+    permission allows_board_view = assigned_user & role->allows_board_view
+    permission allows_board_manage = assigned_user & role->allows_board_manage
+    permission allows_module_view = assigned_user & role->allows_module_view
+    permission allows_module_manage = assigned_user & role->allows_module_manage
+    permission allows_worklog_view = assigned_user & role->allows_worklog_view
+    permission allows_worklog_create = assigned_user & role->allows_worklog_create
+    permission allows_worklog_edit = assigned_user & role->allows_worklog_edit
+    permission allows_worklog_delete = assigned_user & role->allows_worklog_delete
+}

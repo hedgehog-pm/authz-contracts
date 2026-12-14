@@ -1,0 +1,11 @@
+definition workspace/workspace {
+    relation system: system/system
+    relation administrator: user/user
+    relation participant: user/user
+
+    permission admin = administrator + system->administrator
+
+    permission role_template_view = admin
+    permission role_manage = admin
+    permission project_create = admin
+}

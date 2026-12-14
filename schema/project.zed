@@ -1,0 +1,31 @@
+definition project/project {
+    relation workspace: workspace/workspace
+
+    relation owner: user/user
+    relation participant: user/user
+    // Share the role across projects, never the assignment.
+    relation role_assignment: role/projectassignment
+
+    permission project_admin = owner + workspace->admin
+
+    // Membership grants visibility of the project, its participants and tasks.
+    permission view = participant + project_admin
+
+    // The owner and administrators can change the project and manage role assignments.
+    permission edit = project_admin
+    permission delete = project_admin
+    permission role_assign = project_admin
+
+    // Only these permissions can be delegated to participants through a role.
+    permission task_create = project_admin + (participant & role_assignment->allows_task_create)
+    permission task_edit = project_admin + (participant & role_assignment->allows_task_edit)
+    permission task_delete = project_admin + (participant & role_assignment->allows_task_delete)
+    permission board_view = project_admin + (participant & role_assignment->allows_board_view)
+    permission board_manage = project_admin + (participant & role_assignment->allows_board_manage)
+    permission module_view = project_admin + (participant & role_assignment->allows_module_view)
+    permission module_manage = project_admin + (participant & role_assignment->allows_module_manage)
+    permission worklog_view = project_admin + (participant & role_assignment->allows_worklog_view)
+    permission worklog_create = project_admin + (participant & role_assignment->allows_worklog_create)
+    permission worklog_edit = project_admin + (participant & role_assignment->allows_worklog_edit)
+    permission worklog_delete = project_admin + (participant & role_assignment->allows_worklog_delete)
+}
