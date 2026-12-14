@@ -17,11 +17,11 @@ definition role/projectrole {
     permission allows_task_create = enabled_task_create
     permission allows_task_edit = enabled_task_edit
     permission allows_task_delete = enabled_task_delete
-    permission allows_board_view = enabled_board_view
+    permission allows_board_view = enabled_board_view + allows_board_manage
     permission allows_board_manage = enabled_board_manage
-    permission allows_module_view = enabled_module_view
+    permission allows_module_view = enabled_module_view + allows_module_manage
     permission allows_module_manage = enabled_module_manage
-    permission allows_worklog_view = enabled_worklog_view
+    permission allows_worklog_view = enabled_worklog_view + allows_worklog_edit
     permission allows_worklog_create = enabled_worklog_create
     permission allows_worklog_edit = enabled_worklog_edit
     permission allows_worklog_delete = enabled_worklog_delete
