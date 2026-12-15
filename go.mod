@@ -3,7 +3,7 @@ module github.com/hedgehog-pm/authz-contracts
 go 1.27.4
 
 tool (
-	github.com/danhtran94/authzed-codegen/v2/cmd/authzed-codegen
+	github.com/authzed/spicedb-clients/spicedb-gen/cmd/spicedb-gen
 	github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 	github.com/hedgehog-pm/authz-contracts/cmd/check-schema
 	github.com/hedgehog-pm/authz-contracts/cmd/generate
@@ -11,6 +11,8 @@ tool (
 
 require (
 	github.com/authzed/authzed-go v1.11.0
+	github.com/authzed/spicedb-clients/spicedb-gen v0.0.0
+	github.com/authzed/spicedb-clients/spicedb-go v0.0.0
 	github.com/authzed/spicedb v1.57.1
 	github.com/danhtran94/authzed-codegen/v2 v2.4.0
 )
@@ -267,4 +269,10 @@ require (
 	mvdan.cc/gofumpt v0.12.0 // indirect
 	mvdan.cc/unparam v0.0.0-20260823230713-2fa3d841b0c8 // indirect
 	resenje.org/singleflight v0.4.3 // indirect
+)
+
+replace (
+	github.com/authzed/spicedb-clients/spicedb-gen => ../spicedb-clients-prototype/spicedb-gen
+	github.com/authzed/spicedb-clients/spicedb-go => ../spicedb-clients-prototype/spicedb-go
+	github.com/authzed/spicedb-clients/proto-clients/spicedb-go-proto => ../spicedb-clients-prototype/proto-clients/spicedb-go-proto
 )
