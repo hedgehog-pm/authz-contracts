@@ -2,7 +2,6 @@
 
 generate:
 	go tool generate
-	rm -f project.go projectassignment.go projectrole.go schema.go system.go user.go workspace.go
 
 fmt:
 	go tool golangci-lint fmt
