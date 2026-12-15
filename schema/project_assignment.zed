@@ -1,4 +1,5 @@
-// One assignment object per project and role definition.
+// Для каждой пары проекта и роли создаём одно назначение.
+// В нём храним всех пользователей, которым выдали эту роль в проекте.
 definition project_assignment {
     relation role: project_role
     relation assigned_user: user

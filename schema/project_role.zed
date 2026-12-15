@@ -1,20 +1,52 @@
-// Project role definitions are shared by the projects of one workspace.
+// Храним включённые права отдельно от назначений роли,
+// чтобы изменение роли сразу действовало во всех проектах.
 definition project_role {
     relation workspace: workspace
 
-    // These wildcards encode enabled permissions. Assignments intersect
-    // each capability with the users assigned in one project.
+    // @assignable
+    // @description("Создание задач")
     relation enabled_task_create: user:*
+
+    // @assignable
+    // @description("Редактирование задач")
     relation enabled_task_edit: user:*
+
+    // @assignable
+    // @description("Удаление задач")
     relation enabled_task_delete: user:*
+
+    // @assignable
+    // @description("Просмотр досок")
     relation enabled_board_view: user:*
+
+    // @assignable
+    // @description("Управление досками")
     relation enabled_board_manage: user:*
+
+    // @assignable
+    // @description("Просмотр модулей")
     relation enabled_module_view: user:*
+
+    // @assignable
+    // @description("Управление модулями")
     relation enabled_module_manage: user:*
+
+    // @assignable
+    // @description("Просмотр записей о трудозатратах")
     relation enabled_worklog_view: user:*
+
+    // @assignable
+    // @description("Создание записей о трудозатратах")
     relation enabled_worklog_create: user:*
+
+    // @assignable
+    // @description("Редактирование записей о трудозатратах")
     relation enabled_worklog_edit: user:*
+
+    // @assignable
+    // @description("Удаление записей о трудозатратах")
     relation enabled_worklog_delete: user:*
 
+    // @denied("Недостаточно прав для управления ролью")
     permission manage = workspace->role_manage
 }
