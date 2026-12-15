@@ -5,7 +5,9 @@ definition workspace/workspace {
 
     permission admin = administrator + system->administrator
 
-    permission role_template_view = admin + system->role_template_manage
+    // @denied("Недостаточно прав для управления ролями рабочего пространства")
     permission role_manage = admin
+
+    // @denied("Недостаточно прав для создания проекта")
     permission project_create = admin
 }

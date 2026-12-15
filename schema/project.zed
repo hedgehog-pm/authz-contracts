@@ -3,29 +3,75 @@ definition project/project {
 
     relation owner: user/user
     relation participant: user/user
-    // Share the role across projects, never the assignment.
     relation role_assignment: role/projectassignment
 
     permission project_admin = owner + workspace->admin
 
-    // Membership grants visibility of the project, its participants and tasks.
+    // @denied("Недостаточно прав для просмотра проекта")
     permission view = participant + project_admin
 
-    // The owner and administrators can change the project and manage role assignments.
+    // @denied("Недостаточно прав для просмотра задач")
+    permission task_view = view
+
+    // @denied("Недостаточно прав для просмотра участников проекта")
+    permission member_view = view
+
+    // @denied("Недостаточно прав для редактирования проекта")
     permission edit = project_admin
+
+    // @denied("Недостаточно прав для удаления проекта")
     permission delete = project_admin
+
+    // @denied("Недостаточно прав для назначения и снятия ролей")
     permission role_assign = project_admin
 
-    // Only these permissions can be delegated to participants through a role.
-    permission task_create = project_admin + (participant & role_assignment->allows_task_create)
-    permission task_edit = project_admin + (participant & role_assignment->allows_task_edit)
-    permission task_delete = project_admin + (participant & role_assignment->allows_task_delete)
-    permission board_view = project_admin + (participant & role_assignment->allows_board_view)
-    permission board_manage = project_admin + (participant & role_assignment->allows_board_manage)
-    permission module_view = project_admin + (participant & role_assignment->allows_module_view)
-    permission module_manage = project_admin + (participant & role_assignment->allows_module_manage)
-    permission worklog_view = project_admin + (participant & role_assignment->allows_worklog_view)
-    permission worklog_create = project_admin + (participant & role_assignment->allows_worklog_create)
-    permission worklog_edit = project_admin + (participant & role_assignment->allows_worklog_edit)
-    permission worklog_delete = project_admin + (participant & role_assignment->allows_worklog_delete)
+    // Проверяем членство отдельно от назначения роли, чтобы пользователь
+    // терял выданные через роль права при выходе из проекта.
+
+    // @denied("Недостаточно прав для создания задачи")
+    permission task_create = project_admin + (participant & role_assignment->task_create)
+
+    // @denied("Недостаточно прав для редактирования задачи")
+    permission task_edit = project_admin + (participant & role_assignment->task_edit)
+
+    // @denied("Недостаточно прав для удаления задачи")
+    permission task_delete = project_admin + (participant & role_assignment->task_delete)
+    permission board_manage = project_admin + (participant & role_assignment->board_manage)
+
+    // @denied("Недостаточно прав для просмотра досок")
+    permission board_view = board_manage + (participant & role_assignment->board_view)
+
+    // @denied("Недостаточно прав для создания доски")
+    permission board_create = board_manage
+
+    // @denied("Недостаточно прав для редактирования доски")
+    permission board_edit = board_manage
+
+    // @denied("Недостаточно прав для удаления доски")
+    permission board_delete = board_manage
+    permission module_manage = project_admin + (participant & role_assignment->module_manage)
+
+    // @denied("Недостаточно прав для просмотра модулей")
+    permission module_view = module_manage + (participant & role_assignment->module_view)
+
+    // @denied("Недостаточно прав для создания модуля")
+    permission module_create = module_manage
+
+    // @denied("Недостаточно прав для редактирования модуля")
+    permission module_edit = module_manage
+
+    // @denied("Недостаточно прав для удаления модуля")
+    permission module_delete = module_manage
+
+    // @denied("Недостаточно прав для создания записи о трудозатратах")
+    permission worklog_create = project_admin + (participant & role_assignment->worklog_create)
+
+    // @denied("Недостаточно прав для редактирования записи о трудозатратах")
+    permission worklog_edit = project_admin + (participant & role_assignment->worklog_edit)
+
+    // @denied("Недостаточно прав для удаления записи о трудозатратах")
+    permission worklog_delete = project_admin + (participant & role_assignment->worklog_delete)
+
+    // @denied("Недостаточно прав для просмотра записей о трудозатратах")
+    permission worklog_view = worklog_create + worklog_edit + worklog_delete + (participant & role_assignment->worklog_view)
 }
