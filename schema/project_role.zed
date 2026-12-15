@@ -1,6 +1,6 @@
 // Храним включённые права отдельно от назначений роли,
 // чтобы изменение роли сразу действовало во всех проектах.
-definition role/projectrole {
+definition role/project_role {
     relation workspace: workspace/workspace
 
     // @assignable

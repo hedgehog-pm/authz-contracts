@@ -1,7 +1,7 @@
 // Для каждой пары проекта и роли создаём одно назначение.
 // В нём храним всех пользователей, которым выдали эту роль в проекте.
-definition role/projectassignment {
-    relation role: role/projectrole
+definition role/project_assignment {
+    relation role: role/project_role
     relation assigned_user: user/user
 
     permission task_create = assigned_user & role->enabled_task_create

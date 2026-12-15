@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"go/ast"
 	"go/format"
 	"go/parser"
 	"go/token"
@@ -138,22 +137,6 @@ func formatBinding(path string) ([]byte, error) {
 	}
 
 	file.Name.Name = packageName
-
-	// Keep the SpiceDB namespaces stable while exposing idiomatic Go names.
-	names := strings.NewReplacer(
-		"Projectrole", "ProjectRole",
-		"Projectassignment", "ProjectAssignment",
-	)
-	ast.Inspect(file, func(node ast.Node) bool {
-		switch n := node.(type) {
-		case *ast.Ident:
-			n.Name = names.Replace(n.Name)
-		case *ast.Comment:
-			n.Text = names.Replace(n.Text)
-		}
-
-		return true
-	})
 
 	var code bytes.Buffer
 	if err := format.Node(&code, positions, file); err != nil {

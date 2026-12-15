@@ -3,7 +3,7 @@ definition project/project {
 
     relation owner: user/user
     relation participant: user/user
-    relation role_assignment: role/projectassignment
+    relation role_assignment: role/project_assignment
 
     permission project_admin = owner + workspace->admin
 
