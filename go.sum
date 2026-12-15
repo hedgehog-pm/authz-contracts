@@ -370,6 +370,12 @@ github.com/hashicorp/golang-lru v1.0.2 h1:dV3g9Z/unq5DpblPpw+Oqcv4dU/1omnb4Ok8iP
 github.com/hashicorp/golang-lru v1.0.2/go.mod h1:iADmTwqILo4mZ8BN3D2Q6+9jd8WM5uGBxy+E8yxSoD4=
 github.com/hashicorp/golang-lru/v2 v2.0.7 h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs4luLUK2k=
 github.com/hashicorp/golang-lru/v2 v2.0.7/go.mod h1:QeFd9opnmA6QUJc5vARoKUSoFhyfM2/ZepoAG6RGpeM=
+github.com/hedgehog-pm/spicedb-clients-prototype/proto-clients/spicedb-go-proto v1.0.0 h1:EKOkqICZw2R4BaN8ygvX8bxDBfwXatljFnoTptNRrIA=
+github.com/hedgehog-pm/spicedb-clients-prototype/proto-clients/spicedb-go-proto v1.0.0/go.mod h1:q0yyWU7KJJ8u9VsrVC/48B5dclLR1VY8f8grkuAiUXQ=
+github.com/hedgehog-pm/spicedb-clients-prototype/spicedb-gen v1.0.0 h1:0HfxAjoxNUjye9BnChe5K2FfNoZGy+AUPhbxlXAVEaU=
+github.com/hedgehog-pm/spicedb-clients-prototype/spicedb-gen v1.0.0/go.mod h1:fvRgIq1yuSkIej3jJaVVeT93MR8z3v7kIhoUuIKaPGs=
+github.com/hedgehog-pm/spicedb-clients-prototype/spicedb-go v1.0.0 h1:1jV54dQLP0lxAG5MhSBzEiuXHQw46VkZyDQQG8qcGPk=
+github.com/hedgehog-pm/spicedb-clients-prototype/spicedb-go v1.0.0/go.mod h1:iEjs4AIFJg1Jd/+mR/HrN2SsJDe4EBWuzMnAzVHuWeQ=
 github.com/hexops/gotextdiff v1.0.3 h1:gitA9+qJrrTCsiCl7+kh75nPqQt1cx4ZkudSTLoUqJM=
 github.com/hexops/gotextdiff v1.0.3/go.mod h1:pSWU5MAI3yDq+fZBTazCSJysOMbxWL1BSow5/V2vxeg=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
