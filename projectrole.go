@@ -11,391 +11,391 @@ import (
 	"time"
 )
 
-const TypeProjectrole authz.Type = "role/projectrole"
+const TypeProjectRole authz.Type = "role/projectrole"
 
-type RelationProjectrole authz.Relation
-type PermissionProjectrole authz.Permission
+type RelationProjectRole authz.Relation
+type PermissionProjectRole authz.Permission
 
-const ProjectroleWorkspace RelationProjectrole = "workspace"
+const ProjectRoleWorkspace RelationProjectRole = "workspace"
 
-type ProjectroleWorkspaceObjects struct {
+type ProjectRoleWorkspaceObjects struct {
 	Workspace []Workspace
 }
 
-const ProjectroleEnabledTaskCreate RelationProjectrole = "enabled_task_create"
+const ProjectRoleEnabledTaskCreate RelationProjectRole = "enabled_task_create"
 
-type ProjectroleEnabledTaskCreateObjects struct {
+type ProjectRoleEnabledTaskCreateObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledTaskCreateWildcards
+	Wildcards ProjectRoleEnabledTaskCreateWildcards
 }
-type ProjectroleEnabledTaskCreateWildcards struct {
+type ProjectRoleEnabledTaskCreateWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledTaskEdit RelationProjectrole = "enabled_task_edit"
+const ProjectRoleEnabledTaskEdit RelationProjectRole = "enabled_task_edit"
 
-type ProjectroleEnabledTaskEditObjects struct {
+type ProjectRoleEnabledTaskEditObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledTaskEditWildcards
+	Wildcards ProjectRoleEnabledTaskEditWildcards
 }
-type ProjectroleEnabledTaskEditWildcards struct {
+type ProjectRoleEnabledTaskEditWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledTaskDelete RelationProjectrole = "enabled_task_delete"
+const ProjectRoleEnabledTaskDelete RelationProjectRole = "enabled_task_delete"
 
-type ProjectroleEnabledTaskDeleteObjects struct {
+type ProjectRoleEnabledTaskDeleteObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledTaskDeleteWildcards
+	Wildcards ProjectRoleEnabledTaskDeleteWildcards
 }
-type ProjectroleEnabledTaskDeleteWildcards struct {
+type ProjectRoleEnabledTaskDeleteWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledBoardView RelationProjectrole = "enabled_board_view"
+const ProjectRoleEnabledBoardView RelationProjectRole = "enabled_board_view"
 
-type ProjectroleEnabledBoardViewObjects struct {
+type ProjectRoleEnabledBoardViewObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledBoardViewWildcards
+	Wildcards ProjectRoleEnabledBoardViewWildcards
 }
-type ProjectroleEnabledBoardViewWildcards struct {
+type ProjectRoleEnabledBoardViewWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledBoardManage RelationProjectrole = "enabled_board_manage"
+const ProjectRoleEnabledBoardManage RelationProjectRole = "enabled_board_manage"
 
-type ProjectroleEnabledBoardManageObjects struct {
+type ProjectRoleEnabledBoardManageObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledBoardManageWildcards
+	Wildcards ProjectRoleEnabledBoardManageWildcards
 }
-type ProjectroleEnabledBoardManageWildcards struct {
+type ProjectRoleEnabledBoardManageWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledModuleView RelationProjectrole = "enabled_module_view"
+const ProjectRoleEnabledModuleView RelationProjectRole = "enabled_module_view"
 
-type ProjectroleEnabledModuleViewObjects struct {
+type ProjectRoleEnabledModuleViewObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledModuleViewWildcards
+	Wildcards ProjectRoleEnabledModuleViewWildcards
 }
-type ProjectroleEnabledModuleViewWildcards struct {
+type ProjectRoleEnabledModuleViewWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledModuleManage RelationProjectrole = "enabled_module_manage"
+const ProjectRoleEnabledModuleManage RelationProjectRole = "enabled_module_manage"
 
-type ProjectroleEnabledModuleManageObjects struct {
+type ProjectRoleEnabledModuleManageObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledModuleManageWildcards
+	Wildcards ProjectRoleEnabledModuleManageWildcards
 }
-type ProjectroleEnabledModuleManageWildcards struct {
+type ProjectRoleEnabledModuleManageWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledWorklogView RelationProjectrole = "enabled_worklog_view"
+const ProjectRoleEnabledWorklogView RelationProjectRole = "enabled_worklog_view"
 
-type ProjectroleEnabledWorklogViewObjects struct {
+type ProjectRoleEnabledWorklogViewObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledWorklogViewWildcards
+	Wildcards ProjectRoleEnabledWorklogViewWildcards
 }
-type ProjectroleEnabledWorklogViewWildcards struct {
+type ProjectRoleEnabledWorklogViewWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledWorklogCreate RelationProjectrole = "enabled_worklog_create"
+const ProjectRoleEnabledWorklogCreate RelationProjectRole = "enabled_worklog_create"
 
-type ProjectroleEnabledWorklogCreateObjects struct {
+type ProjectRoleEnabledWorklogCreateObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledWorklogCreateWildcards
+	Wildcards ProjectRoleEnabledWorklogCreateWildcards
 }
-type ProjectroleEnabledWorklogCreateWildcards struct {
+type ProjectRoleEnabledWorklogCreateWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledWorklogEdit RelationProjectrole = "enabled_worklog_edit"
+const ProjectRoleEnabledWorklogEdit RelationProjectRole = "enabled_worklog_edit"
 
-type ProjectroleEnabledWorklogEditObjects struct {
+type ProjectRoleEnabledWorklogEditObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledWorklogEditWildcards
+	Wildcards ProjectRoleEnabledWorklogEditWildcards
 }
-type ProjectroleEnabledWorklogEditWildcards struct {
+type ProjectRoleEnabledWorklogEditWildcards struct {
 	User bool
 }
 
-const ProjectroleEnabledWorklogDelete RelationProjectrole = "enabled_worklog_delete"
+const ProjectRoleEnabledWorklogDelete RelationProjectRole = "enabled_worklog_delete"
 
-type ProjectroleEnabledWorklogDeleteObjects struct {
+type ProjectRoleEnabledWorklogDeleteObjects struct {
 	User      []User
-	Wildcards ProjectroleEnabledWorklogDeleteWildcards
+	Wildcards ProjectRoleEnabledWorklogDeleteWildcards
 }
-type ProjectroleEnabledWorklogDeleteWildcards struct {
+type ProjectRoleEnabledWorklogDeleteWildcards struct {
 	User bool
 }
 
-type Projectrole authz.ID
+type ProjectRole authz.ID
 
-type ProjectroleLookupResult struct {
-	Definite    []Projectrole
-	Conditional []ProjectroleConditionalLookupEntry
+type ProjectRoleLookupResult struct {
+	Definite    []ProjectRole
+	Conditional []ProjectRoleConditionalLookupEntry
 }
-type ProjectroleConditionalLookupEntry struct {
-	ID          Projectrole
+type ProjectRoleConditionalLookupEntry struct {
+	ID          ProjectRole
 	MissingKeys []string
 }
 
-func ProjectroleStringer(id authz.StringConvertable) Projectrole {
-	return Projectrole(id.String())
+func ProjectRoleStringer(id authz.StringConvertable) ProjectRole {
+	return ProjectRole(id.String())
 }
 
-func ProjectroleStringers(ids ...authz.StringConvertable) []Projectrole {
-	result := []Projectrole{}
+func ProjectRoleStringers(ids ...authz.StringConvertable) []ProjectRole {
+	result := []ProjectRole{}
 	for _, id := range ids {
-		result = append(result, Projectrole(id.String()))
+		result = append(result, ProjectRole(id.String()))
 	}
 	return result
 }
 
-func (projectrole Projectrole) ToList() []Projectrole {
-	return []Projectrole{projectrole}
+func (projectrole ProjectRole) ToList() []ProjectRole {
+	return []ProjectRole{projectrole}
 }
 
-func (projectrole Projectrole) CreateWorkspaceRelations(ctx context.Context, objects ProjectroleWorkspaceObjects) error {
+func (projectrole ProjectRole) CreateWorkspaceRelations(ctx context.Context, objects ProjectRoleWorkspaceObjects) error {
 	if len(objects.Workspace) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleWorkspace), TypeWorkspace, authz.IDs(objects.Workspace))
+		}, authz.Relation(ProjectRoleWorkspace), TypeWorkspace, authz.IDs(objects.Workspace))
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledTaskCreateRelations(ctx context.Context, objects ProjectroleEnabledTaskCreateObjects) error {
+func (projectrole ProjectRole) CreateEnabledTaskCreateRelations(ctx context.Context, objects ProjectRoleEnabledTaskCreateObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskCreate), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledTaskCreate), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskCreate), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledTaskCreate), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledTaskEditRelations(ctx context.Context, objects ProjectroleEnabledTaskEditObjects) error {
+func (projectrole ProjectRole) CreateEnabledTaskEditRelations(ctx context.Context, objects ProjectRoleEnabledTaskEditObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskEdit), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledTaskEdit), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskEdit), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledTaskEdit), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledTaskDeleteRelations(ctx context.Context, objects ProjectroleEnabledTaskDeleteObjects) error {
+func (projectrole ProjectRole) CreateEnabledTaskDeleteRelations(ctx context.Context, objects ProjectRoleEnabledTaskDeleteObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskDelete), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledTaskDelete), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskDelete), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledTaskDelete), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledBoardViewRelations(ctx context.Context, objects ProjectroleEnabledBoardViewObjects) error {
+func (projectrole ProjectRole) CreateEnabledBoardViewRelations(ctx context.Context, objects ProjectRoleEnabledBoardViewObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledBoardView), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledBoardView), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledBoardView), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledBoardView), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledBoardManageRelations(ctx context.Context, objects ProjectroleEnabledBoardManageObjects) error {
+func (projectrole ProjectRole) CreateEnabledBoardManageRelations(ctx context.Context, objects ProjectRoleEnabledBoardManageObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledBoardManage), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledBoardManage), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledBoardManage), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledBoardManage), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledModuleViewRelations(ctx context.Context, objects ProjectroleEnabledModuleViewObjects) error {
+func (projectrole ProjectRole) CreateEnabledModuleViewRelations(ctx context.Context, objects ProjectRoleEnabledModuleViewObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledModuleView), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledModuleView), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledModuleView), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledModuleView), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledModuleManageRelations(ctx context.Context, objects ProjectroleEnabledModuleManageObjects) error {
+func (projectrole ProjectRole) CreateEnabledModuleManageRelations(ctx context.Context, objects ProjectRoleEnabledModuleManageObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledModuleManage), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledModuleManage), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledModuleManage), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledModuleManage), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledWorklogViewRelations(ctx context.Context, objects ProjectroleEnabledWorklogViewObjects) error {
+func (projectrole ProjectRole) CreateEnabledWorklogViewRelations(ctx context.Context, objects ProjectRoleEnabledWorklogViewObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogView), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledWorklogView), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogView), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledWorklogView), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledWorklogCreateRelations(ctx context.Context, objects ProjectroleEnabledWorklogCreateObjects) error {
+func (projectrole ProjectRole) CreateEnabledWorklogCreateRelations(ctx context.Context, objects ProjectRoleEnabledWorklogCreateObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogCreate), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledWorklogCreate), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogCreate), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledWorklogCreate), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledWorklogEditRelations(ctx context.Context, objects ProjectroleEnabledWorklogEditObjects) error {
+func (projectrole ProjectRole) CreateEnabledWorklogEditRelations(ctx context.Context, objects ProjectRoleEnabledWorklogEditObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogEdit), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledWorklogEdit), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogEdit), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledWorklogEdit), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (projectrole Projectrole) CreateEnabledWorklogDeleteRelations(ctx context.Context, objects ProjectroleEnabledWorklogDeleteObjects) error {
+func (projectrole ProjectRole) CreateEnabledWorklogDeleteRelations(ctx context.Context, objects ProjectRoleEnabledWorklogDeleteObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogDelete), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledWorklogDelete), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogDelete), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledWorklogDelete), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -403,12 +403,12 @@ func (projectrole Projectrole) CreateEnabledWorklogDeleteRelations(ctx context.C
 	return nil
 }
 
-func (projectrole Projectrole) DeleteWorkspaceRelations(ctx context.Context, objects ProjectroleWorkspaceObjects) error {
+func (projectrole ProjectRole) DeleteWorkspaceRelations(ctx context.Context, objects ProjectRoleWorkspaceObjects) error {
 	if len(objects.Workspace) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleWorkspace), TypeWorkspace, authz.IDs(objects.Workspace))
+		}, authz.Relation(ProjectRoleWorkspace), TypeWorkspace, authz.IDs(objects.Workspace))
 		if err != nil {
 			return err
 		}
@@ -417,33 +417,33 @@ func (projectrole Projectrole) DeleteWorkspaceRelations(ctx context.Context, obj
 }
 
 // PurgeWorkspaceRelations deletes every workspace relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteWorkspaceRelations (which revokes the specific subjects you pass),
-// use this when workspace as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeWorkspaceRelations(ctx context.Context) error {
+// use this when workspace as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeWorkspaceRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleWorkspace),
+		Relation:     authz.Relation(ProjectRoleWorkspace),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledTaskCreateRelations(ctx context.Context, objects ProjectroleEnabledTaskCreateObjects) error {
+func (projectrole ProjectRole) DeleteEnabledTaskCreateRelations(ctx context.Context, objects ProjectRoleEnabledTaskCreateObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskCreate), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledTaskCreate), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskCreate), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledTaskCreate), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -452,33 +452,33 @@ func (projectrole Projectrole) DeleteEnabledTaskCreateRelations(ctx context.Cont
 }
 
 // PurgeEnabledTaskCreateRelations deletes every enabled_task_create relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledTaskCreateRelations (which revokes the specific subjects you pass),
-// use this when enabled_task_create as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledTaskCreateRelations(ctx context.Context) error {
+// use this when enabled_task_create as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledTaskCreateRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledTaskCreate),
+		Relation:     authz.Relation(ProjectRoleEnabledTaskCreate),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledTaskEditRelations(ctx context.Context, objects ProjectroleEnabledTaskEditObjects) error {
+func (projectrole ProjectRole) DeleteEnabledTaskEditRelations(ctx context.Context, objects ProjectRoleEnabledTaskEditObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskEdit), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledTaskEdit), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskEdit), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledTaskEdit), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -487,33 +487,33 @@ func (projectrole Projectrole) DeleteEnabledTaskEditRelations(ctx context.Contex
 }
 
 // PurgeEnabledTaskEditRelations deletes every enabled_task_edit relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledTaskEditRelations (which revokes the specific subjects you pass),
-// use this when enabled_task_edit as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledTaskEditRelations(ctx context.Context) error {
+// use this when enabled_task_edit as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledTaskEditRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledTaskEdit),
+		Relation:     authz.Relation(ProjectRoleEnabledTaskEdit),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledTaskDeleteRelations(ctx context.Context, objects ProjectroleEnabledTaskDeleteObjects) error {
+func (projectrole ProjectRole) DeleteEnabledTaskDeleteRelations(ctx context.Context, objects ProjectRoleEnabledTaskDeleteObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskDelete), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledTaskDelete), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledTaskDelete), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledTaskDelete), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -522,33 +522,33 @@ func (projectrole Projectrole) DeleteEnabledTaskDeleteRelations(ctx context.Cont
 }
 
 // PurgeEnabledTaskDeleteRelations deletes every enabled_task_delete relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledTaskDeleteRelations (which revokes the specific subjects you pass),
-// use this when enabled_task_delete as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledTaskDeleteRelations(ctx context.Context) error {
+// use this when enabled_task_delete as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledTaskDeleteRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledTaskDelete),
+		Relation:     authz.Relation(ProjectRoleEnabledTaskDelete),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledBoardViewRelations(ctx context.Context, objects ProjectroleEnabledBoardViewObjects) error {
+func (projectrole ProjectRole) DeleteEnabledBoardViewRelations(ctx context.Context, objects ProjectRoleEnabledBoardViewObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledBoardView), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledBoardView), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledBoardView), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledBoardView), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -557,33 +557,33 @@ func (projectrole Projectrole) DeleteEnabledBoardViewRelations(ctx context.Conte
 }
 
 // PurgeEnabledBoardViewRelations deletes every enabled_board_view relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledBoardViewRelations (which revokes the specific subjects you pass),
-// use this when enabled_board_view as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledBoardViewRelations(ctx context.Context) error {
+// use this when enabled_board_view as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledBoardViewRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledBoardView),
+		Relation:     authz.Relation(ProjectRoleEnabledBoardView),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledBoardManageRelations(ctx context.Context, objects ProjectroleEnabledBoardManageObjects) error {
+func (projectrole ProjectRole) DeleteEnabledBoardManageRelations(ctx context.Context, objects ProjectRoleEnabledBoardManageObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledBoardManage), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledBoardManage), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledBoardManage), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledBoardManage), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -592,33 +592,33 @@ func (projectrole Projectrole) DeleteEnabledBoardManageRelations(ctx context.Con
 }
 
 // PurgeEnabledBoardManageRelations deletes every enabled_board_manage relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledBoardManageRelations (which revokes the specific subjects you pass),
-// use this when enabled_board_manage as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledBoardManageRelations(ctx context.Context) error {
+// use this when enabled_board_manage as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledBoardManageRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledBoardManage),
+		Relation:     authz.Relation(ProjectRoleEnabledBoardManage),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledModuleViewRelations(ctx context.Context, objects ProjectroleEnabledModuleViewObjects) error {
+func (projectrole ProjectRole) DeleteEnabledModuleViewRelations(ctx context.Context, objects ProjectRoleEnabledModuleViewObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledModuleView), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledModuleView), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledModuleView), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledModuleView), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -627,33 +627,33 @@ func (projectrole Projectrole) DeleteEnabledModuleViewRelations(ctx context.Cont
 }
 
 // PurgeEnabledModuleViewRelations deletes every enabled_module_view relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledModuleViewRelations (which revokes the specific subjects you pass),
-// use this when enabled_module_view as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledModuleViewRelations(ctx context.Context) error {
+// use this when enabled_module_view as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledModuleViewRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledModuleView),
+		Relation:     authz.Relation(ProjectRoleEnabledModuleView),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledModuleManageRelations(ctx context.Context, objects ProjectroleEnabledModuleManageObjects) error {
+func (projectrole ProjectRole) DeleteEnabledModuleManageRelations(ctx context.Context, objects ProjectRoleEnabledModuleManageObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledModuleManage), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledModuleManage), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledModuleManage), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledModuleManage), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -662,33 +662,33 @@ func (projectrole Projectrole) DeleteEnabledModuleManageRelations(ctx context.Co
 }
 
 // PurgeEnabledModuleManageRelations deletes every enabled_module_manage relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledModuleManageRelations (which revokes the specific subjects you pass),
-// use this when enabled_module_manage as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledModuleManageRelations(ctx context.Context) error {
+// use this when enabled_module_manage as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledModuleManageRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledModuleManage),
+		Relation:     authz.Relation(ProjectRoleEnabledModuleManage),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledWorklogViewRelations(ctx context.Context, objects ProjectroleEnabledWorklogViewObjects) error {
+func (projectrole ProjectRole) DeleteEnabledWorklogViewRelations(ctx context.Context, objects ProjectRoleEnabledWorklogViewObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogView), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledWorklogView), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogView), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledWorklogView), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -697,33 +697,33 @@ func (projectrole Projectrole) DeleteEnabledWorklogViewRelations(ctx context.Con
 }
 
 // PurgeEnabledWorklogViewRelations deletes every enabled_worklog_view relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledWorklogViewRelations (which revokes the specific subjects you pass),
-// use this when enabled_worklog_view as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledWorklogViewRelations(ctx context.Context) error {
+// use this when enabled_worklog_view as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledWorklogViewRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledWorklogView),
+		Relation:     authz.Relation(ProjectRoleEnabledWorklogView),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledWorklogCreateRelations(ctx context.Context, objects ProjectroleEnabledWorklogCreateObjects) error {
+func (projectrole ProjectRole) DeleteEnabledWorklogCreateRelations(ctx context.Context, objects ProjectRoleEnabledWorklogCreateObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogCreate), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledWorklogCreate), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogCreate), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledWorklogCreate), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -732,33 +732,33 @@ func (projectrole Projectrole) DeleteEnabledWorklogCreateRelations(ctx context.C
 }
 
 // PurgeEnabledWorklogCreateRelations deletes every enabled_worklog_create relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledWorklogCreateRelations (which revokes the specific subjects you pass),
-// use this when enabled_worklog_create as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledWorklogCreateRelations(ctx context.Context) error {
+// use this when enabled_worklog_create as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledWorklogCreateRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledWorklogCreate),
+		Relation:     authz.Relation(ProjectRoleEnabledWorklogCreate),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledWorklogEditRelations(ctx context.Context, objects ProjectroleEnabledWorklogEditObjects) error {
+func (projectrole ProjectRole) DeleteEnabledWorklogEditRelations(ctx context.Context, objects ProjectRoleEnabledWorklogEditObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogEdit), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledWorklogEdit), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogEdit), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledWorklogEdit), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -767,33 +767,33 @@ func (projectrole Projectrole) DeleteEnabledWorklogEditRelations(ctx context.Con
 }
 
 // PurgeEnabledWorklogEditRelations deletes every enabled_worklog_edit relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledWorklogEditRelations (which revokes the specific subjects you pass),
-// use this when enabled_worklog_edit as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledWorklogEditRelations(ctx context.Context) error {
+// use this when enabled_worklog_edit as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledWorklogEditRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledWorklogEdit),
+		Relation:     authz.Relation(ProjectRoleEnabledWorklogEdit),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-func (projectrole Projectrole) DeleteEnabledWorklogDeleteRelations(ctx context.Context, objects ProjectroleEnabledWorklogDeleteObjects) error {
+func (projectrole ProjectRole) DeleteEnabledWorklogDeleteRelations(ctx context.Context, objects ProjectRoleEnabledWorklogDeleteObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogDelete), TypeUser, authz.IDs(objects.User))
+		}, authz.Relation(ProjectRoleEnabledWorklogDelete), TypeUser, authz.IDs(objects.User))
 		if err != nil {
 			return err
 		}
 	}
 	if objects.Wildcards.User {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Relation(ProjectroleEnabledWorklogDelete), TypeUser, []authz.ID{authz.WildcardID})
+		}, authz.Relation(ProjectRoleEnabledWorklogDelete), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -802,44 +802,44 @@ func (projectrole Projectrole) DeleteEnabledWorklogDeleteRelations(ctx context.C
 }
 
 // PurgeEnabledWorklogDeleteRelations deletes every enabled_worklog_delete relationship on this
-// Projectrole, regardless of subject — clears the relation entirely. Unlike
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
 // DeleteEnabledWorklogDeleteRelations (which revokes the specific subjects you pass),
-// use this when enabled_worklog_delete as a whole no longer applies to this Projectrole.
-func (projectrole Projectrole) PurgeEnabledWorklogDeleteRelations(ctx context.Context) error {
+// use this when enabled_worklog_delete as a whole no longer applies to this ProjectRole.
+func (projectrole ProjectRole) PurgeEnabledWorklogDeleteRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
-		Relation:     authz.Relation(ProjectroleEnabledWorklogDelete),
+		Relation:     authz.Relation(ProjectRoleEnabledWorklogDelete),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-// PurgeRelations deletes every relationship on this Projectrole — all relations,
-// any subject — in one transaction. Use it when this Projectrole is deleted from
-// your store: it removes the Projectrole's resource-side tuples. It does NOT
-// remove tuples where this Projectrole appears as a *subject* of another
-// resource — for that, see PurgeRelationsAsSubject (emitted when Projectrole is a
+// PurgeRelations deletes every relationship on this ProjectRole — all relations,
+// any subject — in one transaction. Use it when this ProjectRole is deleted from
+// your store: it removes the ProjectRole's resource-side tuples. It does NOT
+// remove tuples where this ProjectRole appears as a *subject* of another
+// resource — for that, see PurgeRelationsAsSubject (emitted when ProjectRole is a
 // subject anywhere in the schema).
-func (projectrole Projectrole) PurgeRelations(ctx context.Context) error {
+func (projectrole ProjectRole) PurgeRelations(ctx context.Context) error {
 	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: TypeProjectrole,
+		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(projectrole),
 	}, authz.DeleteOptions{})
 	return err
 }
 
-// PurgeRelationsAsSubject deletes every relationship where this Projectrole is the
-// subject, across the resource types whose schema allows Projectrole as a subject.
+// PurgeRelationsAsSubject deletes every relationship where this ProjectRole is the
+// subject, across the resource types whose schema allows ProjectRole as a subject.
 // One transactional delete per referencing resource type; failures are
 // accumulated (errors.Join) and the rest still run — re-run on error
-// (idempotent). Use it when this Projectrole is deleted from your store,
-// alongside PurgeRelations if Projectrole also has relations.
-func (projectrole Projectrole) PurgeRelationsAsSubject(ctx context.Context) error {
+// (idempotent). Use it when this ProjectRole is deleted from your store,
+// alongside PurgeRelations if ProjectRole also has relations.
+func (projectrole ProjectRole) PurgeRelationsAsSubject(ctx context.Context) error {
 	eng := authz.GetEngine(ctx)
 	var errs []error
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
 		ResourceType: authz.Type("role/projectassignment"),
-		SubjectType:  TypeProjectrole,
+		SubjectType:  TypeProjectRole,
 		SubjectID:    authz.ID(projectrole),
 	}, authz.DeleteOptions{}); err != nil {
 		errs = append(errs, fmt.Errorf("purge Projectrole as subject of role/projectassignment: %w", err))
@@ -847,7 +847,7 @@ func (projectrole Projectrole) PurgeRelationsAsSubject(ctx context.Context) erro
 	return errors.Join(errs...)
 }
 
-type ProjectroleWorkspaceWorkspaceRelation struct {
+type ProjectRoleWorkspaceWorkspaceRelation struct {
 	ID            Workspace
 	SubRelation   string
 	CaveatName    string
@@ -855,23 +855,23 @@ type ProjectroleWorkspaceWorkspaceRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleWorkspaceWorkspaceRelation) RelationID() Workspace { return r.ID }
+func (r ProjectRoleWorkspaceWorkspaceRelation) RelationID() Workspace { return r.ID }
 
-func (projectrole Projectrole) ReadWorkspaceWorkspaceRelations(ctx context.Context) ([]ProjectroleWorkspaceWorkspaceRelation, error) {
+func (projectrole ProjectRole) ReadWorkspaceWorkspaceRelations(ctx context.Context) ([]ProjectRoleWorkspaceWorkspaceRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleWorkspace), TypeWorkspace)
+	}, authz.Relation(ProjectRoleWorkspace), TypeWorkspace)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleWorkspaceWorkspaceRelation, 0, len(tuples))
+	rels := make([]ProjectRoleWorkspaceWorkspaceRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleWorkspaceWorkspaceRelation{
+		rels = append(rels, ProjectRoleWorkspaceWorkspaceRelation{
 			ID:            Workspace(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -882,7 +882,7 @@ func (projectrole Projectrole) ReadWorkspaceWorkspaceRelations(ctx context.Conte
 	return rels, nil
 }
 
-type ProjectroleEnabledTaskCreateUserRelation struct {
+type ProjectRoleEnabledTaskCreateUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -890,23 +890,23 @@ type ProjectroleEnabledTaskCreateUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledTaskCreateUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledTaskCreateUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledTaskCreateUserRelations(ctx context.Context) ([]ProjectroleEnabledTaskCreateUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledTaskCreateUserRelations(ctx context.Context) ([]ProjectRoleEnabledTaskCreateUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledTaskCreate), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledTaskCreate), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledTaskCreateUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledTaskCreateUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledTaskCreateUserRelation{
+		rels = append(rels, ProjectRoleEnabledTaskCreateUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -916,17 +916,17 @@ func (projectrole Projectrole) ReadEnabledTaskCreateUserRelations(ctx context.Co
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledTaskCreateUserWildcard(ctx context.Context) (ProjectroleEnabledTaskCreateUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledTaskCreateUserWildcard(ctx context.Context) (ProjectRoleEnabledTaskCreateUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledTaskCreate), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledTaskCreate), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledTaskCreateUserRelation{}, false, err
+		return ProjectRoleEnabledTaskCreateUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledTaskCreateUserRelation{
+			return ProjectRoleEnabledTaskCreateUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -935,10 +935,10 @@ func (projectrole Projectrole) ReadEnabledTaskCreateUserWildcard(ctx context.Con
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledTaskCreateUserRelation{}, false, nil
+	return ProjectRoleEnabledTaskCreateUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledTaskEditUserRelation struct {
+type ProjectRoleEnabledTaskEditUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -946,23 +946,23 @@ type ProjectroleEnabledTaskEditUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledTaskEditUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledTaskEditUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledTaskEditUserRelations(ctx context.Context) ([]ProjectroleEnabledTaskEditUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledTaskEditUserRelations(ctx context.Context) ([]ProjectRoleEnabledTaskEditUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledTaskEdit), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledTaskEdit), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledTaskEditUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledTaskEditUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledTaskEditUserRelation{
+		rels = append(rels, ProjectRoleEnabledTaskEditUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -972,17 +972,17 @@ func (projectrole Projectrole) ReadEnabledTaskEditUserRelations(ctx context.Cont
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledTaskEditUserWildcard(ctx context.Context) (ProjectroleEnabledTaskEditUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledTaskEditUserWildcard(ctx context.Context) (ProjectRoleEnabledTaskEditUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledTaskEdit), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledTaskEdit), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledTaskEditUserRelation{}, false, err
+		return ProjectRoleEnabledTaskEditUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledTaskEditUserRelation{
+			return ProjectRoleEnabledTaskEditUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -991,10 +991,10 @@ func (projectrole Projectrole) ReadEnabledTaskEditUserWildcard(ctx context.Conte
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledTaskEditUserRelation{}, false, nil
+	return ProjectRoleEnabledTaskEditUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledTaskDeleteUserRelation struct {
+type ProjectRoleEnabledTaskDeleteUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1002,23 +1002,23 @@ type ProjectroleEnabledTaskDeleteUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledTaskDeleteUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledTaskDeleteUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledTaskDeleteUserRelations(ctx context.Context) ([]ProjectroleEnabledTaskDeleteUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledTaskDeleteUserRelations(ctx context.Context) ([]ProjectRoleEnabledTaskDeleteUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledTaskDelete), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledTaskDelete), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledTaskDeleteUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledTaskDeleteUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledTaskDeleteUserRelation{
+		rels = append(rels, ProjectRoleEnabledTaskDeleteUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1028,17 +1028,17 @@ func (projectrole Projectrole) ReadEnabledTaskDeleteUserRelations(ctx context.Co
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledTaskDeleteUserWildcard(ctx context.Context) (ProjectroleEnabledTaskDeleteUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledTaskDeleteUserWildcard(ctx context.Context) (ProjectRoleEnabledTaskDeleteUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledTaskDelete), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledTaskDelete), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledTaskDeleteUserRelation{}, false, err
+		return ProjectRoleEnabledTaskDeleteUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledTaskDeleteUserRelation{
+			return ProjectRoleEnabledTaskDeleteUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1047,10 +1047,10 @@ func (projectrole Projectrole) ReadEnabledTaskDeleteUserWildcard(ctx context.Con
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledTaskDeleteUserRelation{}, false, nil
+	return ProjectRoleEnabledTaskDeleteUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledBoardViewUserRelation struct {
+type ProjectRoleEnabledBoardViewUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1058,23 +1058,23 @@ type ProjectroleEnabledBoardViewUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledBoardViewUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledBoardViewUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledBoardViewUserRelations(ctx context.Context) ([]ProjectroleEnabledBoardViewUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledBoardViewUserRelations(ctx context.Context) ([]ProjectRoleEnabledBoardViewUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledBoardView), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledBoardView), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledBoardViewUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledBoardViewUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledBoardViewUserRelation{
+		rels = append(rels, ProjectRoleEnabledBoardViewUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1084,17 +1084,17 @@ func (projectrole Projectrole) ReadEnabledBoardViewUserRelations(ctx context.Con
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledBoardViewUserWildcard(ctx context.Context) (ProjectroleEnabledBoardViewUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledBoardViewUserWildcard(ctx context.Context) (ProjectRoleEnabledBoardViewUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledBoardView), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledBoardView), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledBoardViewUserRelation{}, false, err
+		return ProjectRoleEnabledBoardViewUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledBoardViewUserRelation{
+			return ProjectRoleEnabledBoardViewUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1103,10 +1103,10 @@ func (projectrole Projectrole) ReadEnabledBoardViewUserWildcard(ctx context.Cont
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledBoardViewUserRelation{}, false, nil
+	return ProjectRoleEnabledBoardViewUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledBoardManageUserRelation struct {
+type ProjectRoleEnabledBoardManageUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1114,23 +1114,23 @@ type ProjectroleEnabledBoardManageUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledBoardManageUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledBoardManageUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledBoardManageUserRelations(ctx context.Context) ([]ProjectroleEnabledBoardManageUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledBoardManageUserRelations(ctx context.Context) ([]ProjectRoleEnabledBoardManageUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledBoardManage), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledBoardManage), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledBoardManageUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledBoardManageUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledBoardManageUserRelation{
+		rels = append(rels, ProjectRoleEnabledBoardManageUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1140,17 +1140,17 @@ func (projectrole Projectrole) ReadEnabledBoardManageUserRelations(ctx context.C
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledBoardManageUserWildcard(ctx context.Context) (ProjectroleEnabledBoardManageUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledBoardManageUserWildcard(ctx context.Context) (ProjectRoleEnabledBoardManageUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledBoardManage), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledBoardManage), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledBoardManageUserRelation{}, false, err
+		return ProjectRoleEnabledBoardManageUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledBoardManageUserRelation{
+			return ProjectRoleEnabledBoardManageUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1159,10 +1159,10 @@ func (projectrole Projectrole) ReadEnabledBoardManageUserWildcard(ctx context.Co
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledBoardManageUserRelation{}, false, nil
+	return ProjectRoleEnabledBoardManageUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledModuleViewUserRelation struct {
+type ProjectRoleEnabledModuleViewUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1170,23 +1170,23 @@ type ProjectroleEnabledModuleViewUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledModuleViewUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledModuleViewUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledModuleViewUserRelations(ctx context.Context) ([]ProjectroleEnabledModuleViewUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledModuleViewUserRelations(ctx context.Context) ([]ProjectRoleEnabledModuleViewUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledModuleView), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledModuleView), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledModuleViewUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledModuleViewUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledModuleViewUserRelation{
+		rels = append(rels, ProjectRoleEnabledModuleViewUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1196,17 +1196,17 @@ func (projectrole Projectrole) ReadEnabledModuleViewUserRelations(ctx context.Co
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledModuleViewUserWildcard(ctx context.Context) (ProjectroleEnabledModuleViewUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledModuleViewUserWildcard(ctx context.Context) (ProjectRoleEnabledModuleViewUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledModuleView), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledModuleView), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledModuleViewUserRelation{}, false, err
+		return ProjectRoleEnabledModuleViewUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledModuleViewUserRelation{
+			return ProjectRoleEnabledModuleViewUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1215,10 +1215,10 @@ func (projectrole Projectrole) ReadEnabledModuleViewUserWildcard(ctx context.Con
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledModuleViewUserRelation{}, false, nil
+	return ProjectRoleEnabledModuleViewUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledModuleManageUserRelation struct {
+type ProjectRoleEnabledModuleManageUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1226,23 +1226,23 @@ type ProjectroleEnabledModuleManageUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledModuleManageUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledModuleManageUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledModuleManageUserRelations(ctx context.Context) ([]ProjectroleEnabledModuleManageUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledModuleManageUserRelations(ctx context.Context) ([]ProjectRoleEnabledModuleManageUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledModuleManage), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledModuleManage), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledModuleManageUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledModuleManageUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledModuleManageUserRelation{
+		rels = append(rels, ProjectRoleEnabledModuleManageUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1252,17 +1252,17 @@ func (projectrole Projectrole) ReadEnabledModuleManageUserRelations(ctx context.
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledModuleManageUserWildcard(ctx context.Context) (ProjectroleEnabledModuleManageUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledModuleManageUserWildcard(ctx context.Context) (ProjectRoleEnabledModuleManageUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledModuleManage), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledModuleManage), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledModuleManageUserRelation{}, false, err
+		return ProjectRoleEnabledModuleManageUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledModuleManageUserRelation{
+			return ProjectRoleEnabledModuleManageUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1271,10 +1271,10 @@ func (projectrole Projectrole) ReadEnabledModuleManageUserWildcard(ctx context.C
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledModuleManageUserRelation{}, false, nil
+	return ProjectRoleEnabledModuleManageUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledWorklogViewUserRelation struct {
+type ProjectRoleEnabledWorklogViewUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1282,23 +1282,23 @@ type ProjectroleEnabledWorklogViewUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledWorklogViewUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledWorklogViewUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledWorklogViewUserRelations(ctx context.Context) ([]ProjectroleEnabledWorklogViewUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledWorklogViewUserRelations(ctx context.Context) ([]ProjectRoleEnabledWorklogViewUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledWorklogView), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledWorklogView), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledWorklogViewUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledWorklogViewUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledWorklogViewUserRelation{
+		rels = append(rels, ProjectRoleEnabledWorklogViewUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1308,17 +1308,17 @@ func (projectrole Projectrole) ReadEnabledWorklogViewUserRelations(ctx context.C
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledWorklogViewUserWildcard(ctx context.Context) (ProjectroleEnabledWorklogViewUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledWorklogViewUserWildcard(ctx context.Context) (ProjectRoleEnabledWorklogViewUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledWorklogView), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledWorklogView), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledWorklogViewUserRelation{}, false, err
+		return ProjectRoleEnabledWorklogViewUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledWorklogViewUserRelation{
+			return ProjectRoleEnabledWorklogViewUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1327,10 +1327,10 @@ func (projectrole Projectrole) ReadEnabledWorklogViewUserWildcard(ctx context.Co
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledWorklogViewUserRelation{}, false, nil
+	return ProjectRoleEnabledWorklogViewUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledWorklogCreateUserRelation struct {
+type ProjectRoleEnabledWorklogCreateUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1338,23 +1338,23 @@ type ProjectroleEnabledWorklogCreateUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledWorklogCreateUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledWorklogCreateUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledWorklogCreateUserRelations(ctx context.Context) ([]ProjectroleEnabledWorklogCreateUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledWorklogCreateUserRelations(ctx context.Context) ([]ProjectRoleEnabledWorklogCreateUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledWorklogCreate), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledWorklogCreate), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledWorklogCreateUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledWorklogCreateUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledWorklogCreateUserRelation{
+		rels = append(rels, ProjectRoleEnabledWorklogCreateUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1364,17 +1364,17 @@ func (projectrole Projectrole) ReadEnabledWorklogCreateUserRelations(ctx context
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledWorklogCreateUserWildcard(ctx context.Context) (ProjectroleEnabledWorklogCreateUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledWorklogCreateUserWildcard(ctx context.Context) (ProjectRoleEnabledWorklogCreateUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledWorklogCreate), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledWorklogCreate), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledWorklogCreateUserRelation{}, false, err
+		return ProjectRoleEnabledWorklogCreateUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledWorklogCreateUserRelation{
+			return ProjectRoleEnabledWorklogCreateUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1383,10 +1383,10 @@ func (projectrole Projectrole) ReadEnabledWorklogCreateUserWildcard(ctx context.
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledWorklogCreateUserRelation{}, false, nil
+	return ProjectRoleEnabledWorklogCreateUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledWorklogEditUserRelation struct {
+type ProjectRoleEnabledWorklogEditUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1394,23 +1394,23 @@ type ProjectroleEnabledWorklogEditUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledWorklogEditUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledWorklogEditUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledWorklogEditUserRelations(ctx context.Context) ([]ProjectroleEnabledWorklogEditUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledWorklogEditUserRelations(ctx context.Context) ([]ProjectRoleEnabledWorklogEditUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledWorklogEdit), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledWorklogEdit), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledWorklogEditUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledWorklogEditUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledWorklogEditUserRelation{
+		rels = append(rels, ProjectRoleEnabledWorklogEditUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1420,17 +1420,17 @@ func (projectrole Projectrole) ReadEnabledWorklogEditUserRelations(ctx context.C
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledWorklogEditUserWildcard(ctx context.Context) (ProjectroleEnabledWorklogEditUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledWorklogEditUserWildcard(ctx context.Context) (ProjectRoleEnabledWorklogEditUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledWorklogEdit), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledWorklogEdit), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledWorklogEditUserRelation{}, false, err
+		return ProjectRoleEnabledWorklogEditUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledWorklogEditUserRelation{
+			return ProjectRoleEnabledWorklogEditUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1439,10 +1439,10 @@ func (projectrole Projectrole) ReadEnabledWorklogEditUserWildcard(ctx context.Co
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledWorklogEditUserRelation{}, false, nil
+	return ProjectRoleEnabledWorklogEditUserRelation{}, false, nil
 }
 
-type ProjectroleEnabledWorklogDeleteUserRelation struct {
+type ProjectRoleEnabledWorklogDeleteUserRelation struct {
 	ID            User
 	SubRelation   string
 	CaveatName    string
@@ -1450,23 +1450,23 @@ type ProjectroleEnabledWorklogDeleteUserRelation struct {
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectroleEnabledWorklogDeleteUserRelation) RelationID() User { return r.ID }
+func (r ProjectRoleEnabledWorklogDeleteUserRelation) RelationID() User { return r.ID }
 
-func (projectrole Projectrole) ReadEnabledWorklogDeleteUserRelations(ctx context.Context) ([]ProjectroleEnabledWorklogDeleteUserRelation, error) {
+func (projectrole ProjectRole) ReadEnabledWorklogDeleteUserRelations(ctx context.Context) ([]ProjectRoleEnabledWorklogDeleteUserRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledWorklogDelete), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledWorklogDelete), TypeUser)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectroleEnabledWorklogDeleteUserRelation, 0, len(tuples))
+	rels := make([]ProjectRoleEnabledWorklogDeleteUserRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectroleEnabledWorklogDeleteUserRelation{
+		rels = append(rels, ProjectRoleEnabledWorklogDeleteUserRelation{
 			ID:            User(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
@@ -1476,17 +1476,17 @@ func (projectrole Projectrole) ReadEnabledWorklogDeleteUserRelations(ctx context
 	}
 	return rels, nil
 }
-func (projectrole Projectrole) ReadEnabledWorklogDeleteUserWildcard(ctx context.Context) (ProjectroleEnabledWorklogDeleteUserRelation, bool, error) {
+func (projectrole ProjectRole) ReadEnabledWorklogDeleteUserWildcard(ctx context.Context) (ProjectRoleEnabledWorklogDeleteUserRelation, bool, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
-		Type: TypeProjectrole,
+		Type: TypeProjectRole,
 		ID:   authz.ID(projectrole),
-	}, authz.Relation(ProjectroleEnabledWorklogDelete), TypeUser)
+	}, authz.Relation(ProjectRoleEnabledWorklogDelete), TypeUser)
 	if err != nil {
-		return ProjectroleEnabledWorklogDeleteUserRelation{}, false, err
+		return ProjectRoleEnabledWorklogDeleteUserRelation{}, false, err
 	}
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
-			return ProjectroleEnabledWorklogDeleteUserRelation{
+			return ProjectRoleEnabledWorklogDeleteUserRelation{
 				ID:            User(t.ID),
 				SubRelation:   t.SubRelation,
 				CaveatName:    t.CaveatName,
@@ -1495,25 +1495,25 @@ func (projectrole Projectrole) ReadEnabledWorklogDeleteUserWildcard(ctx context.
 			}, true, nil
 		}
 	}
-	return ProjectroleEnabledWorklogDeleteUserRelation{}, false, nil
+	return ProjectRoleEnabledWorklogDeleteUserRelation{}, false, nil
 }
 
-const ProjectroleManage PermissionProjectrole = "manage"
+const ProjectRoleManage PermissionProjectRole = "manage"
 
-type CheckProjectroleManageInputs struct {
+type CheckProjectRoleManageInputs struct {
 	User []User
 }
 
-func (projectrole Projectrole) CheckManage(ctx context.Context, input CheckProjectroleManageInputs) (bool, error) {
+func (projectrole ProjectRole) CheckManage(ctx context.Context, input CheckProjectRoleManageInputs) (bool, error) {
 	if len(input.User) == 0 && true {
 		return false, authz.ErrNoInput
 	}
 
 	if len(input.User) > 0 {
 		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
-		}, authz.Permission(ProjectroleManage), TypeUser, authz.IDs(input.User))
+		}, authz.Permission(ProjectRoleManage), TypeUser, authz.IDs(input.User))
 		if err != nil {
 			return false, err
 		}
@@ -1522,41 +1522,41 @@ func (projectrole Projectrole) CheckManage(ctx context.Context, input CheckProje
 	return true, nil
 }
 
-func LookupManageProjectroleResources(ctx context.Context, input CheckProjectroleManageInputs) (ProjectroleLookupResult, error) {
+func LookupManageProjectRoleResources(ctx context.Context, input CheckProjectRoleManageInputs) (ProjectRoleLookupResult, error) {
 
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeProjectrole, authz.Permission(ProjectroleManage),
+			TypeProjectRole, authz.Permission(ProjectRoleManage),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
-			return ProjectroleLookupResult{}, err
+			return ProjectRoleLookupResult{}, err
 		}
 
-		out := ProjectroleLookupResult{
-			Definite:    authz.FromIDs[Projectrole](result.Definite),
-			Conditional: make([]ProjectroleConditionalLookupEntry, 0, len(result.Conditional)),
+		out := ProjectRoleLookupResult{
+			Definite:    authz.FromIDs[ProjectRole](result.Definite),
+			Conditional: make([]ProjectRoleConditionalLookupEntry, 0, len(result.Conditional)),
 		}
 		for _, c := range result.Conditional {
-			out.Conditional = append(out.Conditional, ProjectroleConditionalLookupEntry{
-				ID:          Projectrole(c.ID),
+			out.Conditional = append(out.Conditional, ProjectRoleConditionalLookupEntry{
+				ID:          ProjectRole(c.ID),
 				MissingKeys: c.MissingKeys,
 			})
 		}
 		return out, nil
 	}
 
-	return ProjectroleLookupResult{}, nil
+	return ProjectRoleLookupResult{}, nil
 }
 
-func (projectrole Projectrole) LookupManageUserSubjects(ctx context.Context) (UserLookupResult, error) {
+func (projectrole ProjectRole) LookupManageUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
 		authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
 		},
-		authz.Permission(ProjectroleManage), TypeUser,
+		authz.Permission(ProjectRoleManage), TypeUser,
 	)
 	if err != nil {
 		return UserLookupResult{}, err
@@ -1575,31 +1575,31 @@ func (projectrole Projectrole) LookupManageUserSubjects(ctx context.Context) (Us
 	return out, nil
 }
 
-func (projectrole Projectrole) LookupManageUserWildcardSubjects(ctx context.Context) (bool, error) {
+func (projectrole ProjectRole) LookupManageUserWildcardSubjects(ctx context.Context) (bool, error) {
 	return authz.GetEngine(ctx).HasPublicSubject(ctx,
 		authz.Resource{
-			Type: TypeProjectrole,
+			Type: TypeProjectRole,
 			ID:   authz.ID(projectrole),
 		},
-		authz.Permission(ProjectroleManage), TypeUser,
+		authz.Permission(ProjectRoleManage), TypeUser,
 	)
 }
 
-func (projectrole Projectrole) ToSubject() authz.Subject {
-	return authz.Subject{Type: TypeProjectrole, IDs: []authz.ID{authz.ID(projectrole)}}
+func (projectrole ProjectRole) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeProjectRole, IDs: []authz.ID{authz.ID(projectrole)}}
 }
 
-func (projectrole Projectrole) RequireManage(ctx context.Context) error {
+func (projectrole ProjectRole) RequireManage(ctx context.Context) error {
 	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
 		switch checkSubject.Type {
 		case TypeUser:
-			return projectrole.CheckManage(ctx, CheckProjectroleManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+			return projectrole.CheckManage(ctx, CheckProjectRoleManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
 		default:
 			return false, nil
 		}
 	})
 }
 
-func (projectrole Projectrole) CanManage(ctx context.Context) (bool, error) {
+func (projectrole ProjectRole) CanManage(ctx context.Context) (bool, error) {
 	return authz.CheckResultFromError(projectrole.RequireManage(ctx))
 }

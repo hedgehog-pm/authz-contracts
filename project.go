@@ -35,7 +35,7 @@ type ProjectParticipantObjects struct {
 const ProjectRoleAssignment RelationProject = "role_assignment"
 
 type ProjectRoleAssignmentObjects struct {
-	Projectassignment []Projectassignment
+	ProjectAssignment []ProjectAssignment
 }
 
 type Project authz.ID
@@ -102,11 +102,11 @@ func (project Project) CreateParticipantRelations(ctx context.Context, objects P
 	return nil
 }
 func (project Project) CreateRoleAssignmentRelations(ctx context.Context, objects ProjectRoleAssignmentObjects) error {
-	if len(objects.Projectassignment) > 0 {
+	if len(objects.ProjectAssignment) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
-		}, authz.Relation(ProjectRoleAssignment), TypeProjectassignment, authz.IDs(objects.Projectassignment))
+		}, authz.Relation(ProjectRoleAssignment), TypeProjectAssignment, authz.IDs(objects.ProjectAssignment))
 		if err != nil {
 			return err
 		}
@@ -193,11 +193,11 @@ func (project Project) PurgeParticipantRelations(ctx context.Context) error {
 }
 
 func (project Project) DeleteRoleAssignmentRelations(ctx context.Context, objects ProjectRoleAssignmentObjects) error {
-	if len(objects.Projectassignment) > 0 {
+	if len(objects.ProjectAssignment) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
-		}, authz.Relation(ProjectRoleAssignment), TypeProjectassignment, authz.IDs(objects.Projectassignment))
+		}, authz.Relation(ProjectRoleAssignment), TypeProjectAssignment, authz.IDs(objects.ProjectAssignment))
 		if err != nil {
 			return err
 		}
@@ -337,32 +337,32 @@ func (project Project) ReadParticipantUserRelations(ctx context.Context) ([]Proj
 	return rels, nil
 }
 
-type ProjectRoleAssignmentProjectassignmentRelation struct {
-	ID            Projectassignment
+type ProjectRoleAssignmentProjectAssignmentRelation struct {
+	ID            ProjectAssignment
 	SubRelation   string
 	CaveatName    string
 	CaveatContext map[string]any
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectRoleAssignmentProjectassignmentRelation) RelationID() Projectassignment { return r.ID }
+func (r ProjectRoleAssignmentProjectAssignmentRelation) RelationID() ProjectAssignment { return r.ID }
 
-func (project Project) ReadRoleAssignmentProjectassignmentRelations(ctx context.Context) ([]ProjectRoleAssignmentProjectassignmentRelation, error) {
+func (project Project) ReadRoleAssignmentProjectAssignmentRelations(ctx context.Context) ([]ProjectRoleAssignmentProjectAssignmentRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
 		Type: TypeProject,
 		ID:   authz.ID(project),
-	}, authz.Relation(ProjectRoleAssignment), TypeProjectassignment)
+	}, authz.Relation(ProjectRoleAssignment), TypeProjectAssignment)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectRoleAssignmentProjectassignmentRelation, 0, len(tuples))
+	rels := make([]ProjectRoleAssignmentProjectAssignmentRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectRoleAssignmentProjectassignmentRelation{
-			ID:            Projectassignment(t.ID),
+		rels = append(rels, ProjectRoleAssignmentProjectAssignmentRelation{
+			ID:            ProjectAssignment(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
 			CaveatContext: t.CaveatContext,
