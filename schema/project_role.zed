@@ -1,5 +1,7 @@
 // Project role definitions are shared by the projects of one workspace.
 definition project_role {
+    relation workspace: workspace
+
     // These wildcards encode enabled permissions. Assignments intersect
     // each capability with the users assigned in one project.
     relation enabled_task_create: user:*
@@ -14,15 +16,5 @@ definition project_role {
     relation enabled_worklog_edit: user:*
     relation enabled_worklog_delete: user:*
 
-    permission allows_task_create = enabled_task_create
-    permission allows_task_edit = enabled_task_edit
-    permission allows_task_delete = enabled_task_delete
-    permission allows_board_view = enabled_board_view + allows_board_manage
-    permission allows_board_manage = enabled_board_manage
-    permission allows_module_view = enabled_module_view + allows_module_manage
-    permission allows_module_manage = enabled_module_manage
-    permission allows_worklog_view = enabled_worklog_view + allows_worklog_edit
-    permission allows_worklog_create = enabled_worklog_create
-    permission allows_worklog_edit = enabled_worklog_edit
-    permission allows_worklog_delete = enabled_worklog_delete
+    permission manage = workspace->role_manage
 }

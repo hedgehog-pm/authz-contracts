@@ -10,6 +10,8 @@ definition project {
 
     // Membership grants visibility of the project, its participants and tasks.
     permission view = participant + project_admin
+    permission task_view = view
+    permission member_view = view
 
     // The owner and administrators can change the project and manage role assignments.
     permission edit = project_admin
@@ -17,15 +19,21 @@ definition project {
     permission role_assign = project_admin
 
     // Only these permissions can be delegated to participants through a role.
-    permission task_create = project_admin + (participant & role_assignment->allows_task_create)
-    permission task_edit = project_admin + (participant & role_assignment->allows_task_edit)
-    permission task_delete = project_admin + (participant & role_assignment->allows_task_delete)
-    permission board_view = project_admin + (participant & role_assignment->allows_board_view)
-    permission board_manage = project_admin + (participant & role_assignment->allows_board_manage)
-    permission module_view = project_admin + (participant & role_assignment->allows_module_view)
-    permission module_manage = project_admin + (participant & role_assignment->allows_module_manage)
-    permission worklog_view = project_admin + (participant & role_assignment->allows_worklog_view)
-    permission worklog_create = project_admin + (participant & role_assignment->allows_worklog_create)
-    permission worklog_edit = project_admin + (participant & role_assignment->allows_worklog_edit)
-    permission worklog_delete = project_admin + (participant & role_assignment->allows_worklog_delete)
+    permission task_create = project_admin + (participant & role_assignment->task_create)
+    permission task_edit = project_admin + (participant & role_assignment->task_edit)
+    permission task_delete = project_admin + (participant & role_assignment->task_delete)
+    permission board_manage = project_admin + (participant & role_assignment->board_manage)
+    permission board_view = board_manage + (participant & role_assignment->board_view)
+    permission board_create = board_manage
+    permission board_edit = board_manage
+    permission board_delete = board_manage
+    permission module_manage = project_admin + (participant & role_assignment->module_manage)
+    permission module_view = module_manage + (participant & role_assignment->module_view)
+    permission module_create = module_manage
+    permission module_edit = module_manage
+    permission module_delete = module_manage
+    permission worklog_create = project_admin + (participant & role_assignment->worklog_create)
+    permission worklog_edit = project_admin + (participant & role_assignment->worklog_edit)
+    permission worklog_delete = project_admin + (participant & role_assignment->worklog_delete)
+    permission worklog_view = worklog_create + worklog_edit + worklog_delete + (participant & role_assignment->worklog_view)
 }

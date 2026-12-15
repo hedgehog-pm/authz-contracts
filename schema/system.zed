@@ -1,5 +1,7 @@
 definition system {
     relation administrator: user
+    relation workspace: workspace
 
     permission role_template_manage = administrator
+    permission role_template_view = role_template_manage + workspace->admin
 }
