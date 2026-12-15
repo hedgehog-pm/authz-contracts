@@ -36,16 +36,10 @@ func generate(ctx context.Context) error {
 		return errors.New("compiled schema contains unsupported definitions")
 	}
 
-	args := []string{
-		"tool", "spicedb-gen",
+	cmd := exec.CommandContext(ctx, "go", "tool", "spicedb-gen",
 		"--schema", "-", "--lang", "go", "--out", "permissions.go",
 		"--go.package=authzcontracts",
-	}
-	if renames := namespaceRenames(compiled); len(renames) > 0 {
-		args = append(args, "--go.rename="+strings.Join(renames, ","))
-	}
-
-	cmd := exec.CommandContext(ctx, "go", args...)
+	)
 	cmd.Stdin = strings.NewReader(text + "\n")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -68,33 +62,10 @@ func compileSchema() (*compiler.CompiledSchema, error) {
 	schema, err := compiler.Compile(compiler.InputSchema{
 		Source:       entry,
 		SchemaString: string(source),
-	}, compiler.RequirePrefixedObjectType(), compiler.SourceFolder("schema"))
+	}, compiler.AllowUnprefixedObjectType(), compiler.SourceFolder("schema"))
 	if err != nil {
 		return nil, fmt.Errorf("compile %s: %w", entry, err)
 	}
 
 	return schema, nil
-}
-
-func namespaceRenames(schema *compiler.CompiledSchema) []string {
-	var renames []string
-
-	for _, definition := range schema.ObjectDefinitions {
-		name := definition.GetName()
-		if !strings.Contains(name, "/") {
-			continue
-		}
-
-		var identifier strings.Builder
-		for _, part := range strings.FieldsFunc(name, func(r rune) bool {
-			return r == '/' || r == '_'
-		}) {
-			identifier.WriteString(strings.ToUpper(part[:1]))
-			identifier.WriteString(part[1:])
-		}
-
-		renames = append(renames, name+"="+identifier.String())
-	}
-
-	return renames
 }

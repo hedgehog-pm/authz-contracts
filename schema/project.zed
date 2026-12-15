@@ -1,10 +1,10 @@
-definition project/project {
-    relation workspace: workspace/workspace
+definition project {
+    relation workspace: workspace
 
-    relation owner: user/user
-    relation participant: user/user
+    relation owner: user
+    relation participant: user
     // Share the role across projects, never the assignment.
-    relation role_assignment: role/projectassignment
+    relation role_assignment: project_assignment
 
     permission project_admin = owner + workspace->admin
 

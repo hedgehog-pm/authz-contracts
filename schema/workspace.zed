@@ -1,7 +1,7 @@
-definition workspace/workspace {
-    relation system: system/system
-    relation administrator: user/user
-    relation participant: user/user
+definition workspace {
+    relation system: system
+    relation administrator: user
+    relation participant: user
 
     permission admin = administrator + system->administrator
 

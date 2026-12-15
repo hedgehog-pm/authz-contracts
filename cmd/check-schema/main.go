@@ -102,7 +102,7 @@ func readSchema(ctx context.Context, path string) (diff.DiffableSchema, error) {
 	compiled, err := compiler.Compile(compiler.InputSchema{
 		Source:       input.Source(filepath.Base(path)),
 		SchemaString: string(source),
-	}, compiler.RequirePrefixedObjectType(), compiler.SourceFolder(filepath.Dir(path)))
+	}, compiler.AllowUnprefixedObjectType(), compiler.SourceFolder(filepath.Dir(path)))
 	if err != nil {
 		return diff.DiffableSchema{}, fmt.Errorf("compile %s: %w", path, err)
 	}

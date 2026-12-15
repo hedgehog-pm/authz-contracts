@@ -1,7 +1,7 @@
 // One assignment object per project and role definition.
-definition role/projectassignment {
-    relation role: role/projectrole
-    relation assigned_user: user/user
+definition project_assignment {
+    relation role: project_role
+    relation assigned_user: user
 
     permission allows_task_create = assigned_user & role->allows_task_create
     permission allows_task_edit = assigned_user & role->allows_task_edit
