@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/authzed/spicedb-clients/spicedb-go/client"
-	"github.com/authzed/spicedb-clients/spicedb-go/consistency"
-	"github.com/authzed/spicedb-clients/spicedb-go/rel"
+	"github.com/hedgehog-pm/spicedb-clients-prototype/spicedb-go/client"
+	"github.com/hedgehog-pm/spicedb-clients-prototype/spicedb-go/consistency"
+	"github.com/hedgehog-pm/spicedb-clients-prototype/spicedb-go/rel"
 )
 
 // --- Base Types ---
