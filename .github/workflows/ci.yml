@@ -32,3 +32,48 @@ jobs:
             base=/dev/null
           fi
           go tool check-schema "$base" schema/schema.zed
+
+  prototype:
+    name: Generate prototype SDK
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v6
+        with:
+          repository: authzed/spicedb-clients-prototype
+          ref: f6c9ae0a56f091076c342b558b21b1e13c270071
+          path: .prototype-upstream
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            .prototype-upstream/spicedb-gen/go.sum
+            .prototype-upstream/spicedb-go/go.sum
+
+      - name: Build pinned generator
+        working-directory: .prototype-upstream/spicedb-gen
+        run: go build -o "$RUNNER_TEMP/spicedb-gen" ./cmd/spicedb-gen
+
+      - name: Generate bindings
+        run: |
+          SPICEDB_GEN="$RUNNER_TEMP/spicedb-gen" \
+            PROTOTYPE_OUTPUT="$GITHUB_WORKSPACE/.prototype-upstream/spicedb-gen/contractcheck/permissions.gen.go" \
+            make generate-prototype
+
+      - name: Compile generated bindings
+        working-directory: .prototype-upstream/spicedb-gen
+        run: go test -mod=mod ./contractcheck
+
+      - name: Upload generated bindings
+        uses: actions/upload-artifact@v4
+        with:
+          name: prototype-bindings
+          path: .prototype-upstream/spicedb-gen/contractcheck/permissions.gen.go
+          if-no-files-found: error

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"go/format"
 	"go/parser"
@@ -21,16 +22,24 @@ import (
 const packageName = "authzcontracts"
 
 func main() {
+	schemaOnly := flag.Bool("schema-only", false, "print the compiled schema without generating bindings")
+	flag.Parse()
+
 	ctx := context.Background()
-	if err := generate(ctx); err != nil {
+	if err := run(ctx, *schemaOnly); err != nil {
 		slog.ErrorContext(ctx, "generate bindings", "error", err)
 		os.Exit(1)
 	}
 }
 
-func generate(ctx context.Context) error {
+func run(ctx context.Context, schemaOnly bool) error {
 	compiled, err := compileSchema(ctx)
 	if err != nil {
+		return err
+	}
+
+	if schemaOnly {
+		_, err := fmt.Print(compiled)
 		return err
 	}
 
