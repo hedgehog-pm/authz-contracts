@@ -1584,3 +1584,22 @@ func (projectrole Projectrole) LookupManageUserWildcardSubjects(ctx context.Cont
 		authz.Permission(ProjectroleManage), TypeUser,
 	)
 }
+
+func (projectrole Projectrole) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeProjectrole, IDs: []authz.ID{authz.ID(projectrole)}}
+}
+
+func (projectrole Projectrole) RequireManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectrole.CheckManage(ctx, CheckProjectroleManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectrole Projectrole) CanManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectrole.RequireManage(ctx))
+}

@@ -588,3 +588,52 @@ func (workspace Workspace) LookupProjectCreateUserWildcardSubjects(ctx context.C
 		authz.Permission(WorkspaceProjectCreate), TypeUser,
 	)
 }
+
+func (workspace Workspace) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeWorkspace, IDs: []authz.ID{authz.ID(workspace)}}
+}
+
+func (workspace Workspace) RequireAdmin(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return workspace.CheckAdmin(ctx, CheckWorkspaceAdminInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (workspace Workspace) CanAdmin(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(workspace.RequireAdmin(ctx))
+}
+
+func (workspace Workspace) RequireRoleManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return workspace.CheckRoleManage(ctx, CheckWorkspaceRoleManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (workspace Workspace) CanRoleManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(workspace.RequireRoleManage(ctx))
+}
+
+func (workspace Workspace) RequireProjectCreate(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return workspace.CheckProjectCreate(ctx, CheckWorkspaceProjectCreateInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (workspace Workspace) CanProjectCreate(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(workspace.RequireProjectCreate(ctx))
+}

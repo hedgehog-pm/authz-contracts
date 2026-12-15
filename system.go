@@ -408,3 +408,37 @@ func (system System) LookupRoleTemplateViewUserWildcardSubjects(ctx context.Cont
 		authz.Permission(SystemRoleTemplateView), TypeUser,
 	)
 }
+
+func (system System) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeSystem, IDs: []authz.ID{authz.ID(system)}}
+}
+
+func (system System) RequireRoleTemplateManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return system.CheckRoleTemplateManage(ctx, CheckSystemRoleTemplateManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (system System) CanRoleTemplateManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(system.RequireRoleTemplateManage(ctx))
+}
+
+func (system System) RequireRoleTemplateView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return system.CheckRoleTemplateView(ctx, CheckSystemRoleTemplateViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (system System) CanRoleTemplateView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(system.RequireRoleTemplateView(ctx))
+}

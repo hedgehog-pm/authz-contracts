@@ -1191,3 +1191,172 @@ func (projectassignment Projectassignment) LookupWorklogDeleteUserWildcardSubjec
 		authz.Permission(ProjectassignmentWorklogDelete), TypeUser,
 	)
 }
+
+func (projectassignment Projectassignment) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeProjectassignment, IDs: []authz.ID{authz.ID(projectassignment)}}
+}
+
+func (projectassignment Projectassignment) RequireTaskCreate(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckTaskCreate(ctx, CheckProjectassignmentTaskCreateInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanTaskCreate(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireTaskCreate(ctx))
+}
+
+func (projectassignment Projectassignment) RequireTaskEdit(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckTaskEdit(ctx, CheckProjectassignmentTaskEditInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanTaskEdit(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireTaskEdit(ctx))
+}
+
+func (projectassignment Projectassignment) RequireTaskDelete(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckTaskDelete(ctx, CheckProjectassignmentTaskDeleteInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanTaskDelete(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireTaskDelete(ctx))
+}
+
+func (projectassignment Projectassignment) RequireBoardView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckBoardView(ctx, CheckProjectassignmentBoardViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanBoardView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireBoardView(ctx))
+}
+
+func (projectassignment Projectassignment) RequireBoardManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckBoardManage(ctx, CheckProjectassignmentBoardManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanBoardManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireBoardManage(ctx))
+}
+
+func (projectassignment Projectassignment) RequireModuleView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckModuleView(ctx, CheckProjectassignmentModuleViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanModuleView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireModuleView(ctx))
+}
+
+func (projectassignment Projectassignment) RequireModuleManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckModuleManage(ctx, CheckProjectassignmentModuleManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanModuleManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireModuleManage(ctx))
+}
+
+func (projectassignment Projectassignment) RequireWorklogView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckWorklogView(ctx, CheckProjectassignmentWorklogViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanWorklogView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireWorklogView(ctx))
+}
+
+func (projectassignment Projectassignment) RequireWorklogCreate(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckWorklogCreate(ctx, CheckProjectassignmentWorklogCreateInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanWorklogCreate(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireWorklogCreate(ctx))
+}
+
+func (projectassignment Projectassignment) RequireWorklogEdit(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckWorklogEdit(ctx, CheckProjectassignmentWorklogEditInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanWorklogEdit(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireWorklogEdit(ctx))
+}
+
+func (projectassignment Projectassignment) RequireWorklogDelete(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return projectassignment.CheckWorklogDelete(ctx, CheckProjectassignmentWorklogDeleteInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (projectassignment Projectassignment) CanWorklogDelete(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(projectassignment.RequireWorklogDelete(ctx))
+}
