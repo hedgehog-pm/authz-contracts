@@ -13,6 +13,7 @@ require (
 	github.com/authzed/authzed-go v1.11.0
 	github.com/authzed/spicedb v1.57.1
 	github.com/hedgehog-pm/authzed-codegen v0.0.4
+	github.com/labstack/echo/v5 v5.4.2
 )
 
 require (
