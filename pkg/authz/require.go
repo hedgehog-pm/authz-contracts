@@ -4,7 +4,7 @@ import (
 	"context"
 	"strconv"
 
-	zed "github.com/danhtran94/authzed-codegen/v2/pkg/authz"
+	zed "github.com/hedgehog-pm/authzed-codegen/pkg/authz"
 
 	contracts "github.com/hedgehog-pm/authz-contracts"
 )

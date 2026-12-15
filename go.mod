@@ -3,7 +3,7 @@ module github.com/hedgehog-pm/authz-contracts
 go 1.27.4
 
 tool (
-	github.com/danhtran94/authzed-codegen/v2/cmd/authzed-codegen
+	github.com/hedgehog-pm/authzed-codegen/cmd/authzed-codegen
 	github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 	github.com/hedgehog-pm/authz-contracts/cmd/check-schema
 	github.com/hedgehog-pm/authz-contracts/cmd/generate
@@ -12,7 +12,7 @@ tool (
 require (
 	github.com/authzed/authzed-go v1.11.0
 	github.com/authzed/spicedb v1.57.1
-	github.com/danhtran94/authzed-codegen/v2 v2.4.0
+	github.com/hedgehog-pm/authzed-codegen v0.0.1
 )
 
 require (
