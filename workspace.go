@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -15,6 +16,59 @@ const TypeWorkspace authz.Type = "workspace/workspace"
 
 type RelationWorkspace authz.Relation
 type PermissionWorkspace authz.Permission
+
+type WorkspaceTag string
+
+const (
+	WorkspaceTagRoles    WorkspaceTag = "roles"
+	WorkspaceTagProjects WorkspaceTag = "projects"
+)
+
+func WorkspacePermissionCatalog(tags ...WorkspaceTag) []PermissionWorkspace {
+	permissions := []PermissionWorkspace{
+		WorkspaceAdmin,
+		WorkspaceRoleManage,
+		WorkspaceProjectCreate,
+	}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionWorkspace) bool {
+		permissionTags := permissionInfoWorkspace[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoWorkspace = map[PermissionWorkspace]struct {
+	Description string
+	Tags        []WorkspaceTag
+}{
+	WorkspaceAdmin: {
+		Description: "Администрирование рабочего пространства",
+	},
+	WorkspaceRoleManage: {
+		Description: "Управление ролями рабочего пространства",
+		Tags:        []WorkspaceTag{WorkspaceTagRoles},
+	},
+	WorkspaceProjectCreate: {
+		Description: "Создание проектов",
+		Tags:        []WorkspaceTag{WorkspaceTagProjects},
+	},
+}
+
+func (permission PermissionWorkspace) Tags() []WorkspaceTag {
+	return slices.Clone(permissionInfoWorkspace[permission].Tags)
+}
+
+func (permission PermissionWorkspace) Description() string {
+	return permissionInfoWorkspace[permission].Description
+}
 
 const WorkspaceSystem RelationWorkspace = "system"
 

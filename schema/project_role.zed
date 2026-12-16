@@ -3,50 +3,20 @@
 definition role/project_role {
     relation workspace: workspace/workspace
 
-    // @assignable
-    // @description("Создание задач")
     relation enabled_task_create: user/user:*
-
-    // @assignable
-    // @description("Редактирование задач")
     relation enabled_task_edit: user/user:*
-
-    // @assignable
-    // @description("Удаление задач")
     relation enabled_task_delete: user/user:*
-
-    // @assignable
-    // @description("Просмотр досок")
     relation enabled_board_view: user/user:*
-
-    // @assignable
-    // @description("Управление досками")
     relation enabled_board_manage: user/user:*
-
-    // @assignable
-    // @description("Просмотр модулей")
     relation enabled_module_view: user/user:*
-
-    // @assignable
-    // @description("Управление модулями")
     relation enabled_module_manage: user/user:*
-
-    // @assignable
-    // @description("Просмотр записей о трудозатратах")
     relation enabled_worklog_view: user/user:*
-
-    // @assignable
-    // @description("Создание записей о трудозатратах")
     relation enabled_worklog_create: user/user:*
-
-    // @assignable
-    // @description("Редактирование записей о трудозатратах")
     relation enabled_worklog_edit: user/user:*
-
-    // @assignable
-    // @description("Удаление записей о трудозатратах")
     relation enabled_worklog_delete: user/user:*
 
     // @denied("Недостаточно прав для управления ролью")
+    // @tag("roles")
+    // @description("Управление ролью")
     permission manage = workspace->role_manage
 }

@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -15,6 +16,50 @@ const TypeProjectAssignment authz.Type = "role/project_assignment"
 
 type RelationProjectAssignment authz.Relation
 type PermissionProjectAssignment authz.Permission
+
+type ProjectAssignmentTag string
+
+func ProjectAssignmentPermissionCatalog(tags ...ProjectAssignmentTag) []PermissionProjectAssignment {
+	permissions := []PermissionProjectAssignment{
+		ProjectAssignmentTaskCreate,
+		ProjectAssignmentTaskEdit,
+		ProjectAssignmentTaskDelete,
+		ProjectAssignmentBoardView,
+		ProjectAssignmentBoardManage,
+		ProjectAssignmentModuleView,
+		ProjectAssignmentModuleManage,
+		ProjectAssignmentWorklogView,
+		ProjectAssignmentWorklogCreate,
+		ProjectAssignmentWorklogEdit,
+		ProjectAssignmentWorklogDelete,
+	}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionProjectAssignment) bool {
+		permissionTags := permissionInfoProjectAssignment[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoProjectAssignment = map[PermissionProjectAssignment]struct {
+	Description string
+	Tags        []ProjectAssignmentTag
+}{}
+
+func (permission PermissionProjectAssignment) Tags() []ProjectAssignmentTag {
+	return slices.Clone(permissionInfoProjectAssignment[permission].Tags)
+}
+
+func (permission PermissionProjectAssignment) Description() string {
+	return permissionInfoProjectAssignment[permission].Description
+}
 
 const ProjectAssignmentRole RelationProjectAssignment = "role"
 

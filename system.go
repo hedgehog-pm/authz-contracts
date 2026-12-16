@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -15,6 +16,54 @@ const TypeSystem authz.Type = "system/system"
 
 type RelationSystem authz.Relation
 type PermissionSystem authz.Permission
+
+type SystemTag string
+
+const (
+	SystemTagRoleTemplates SystemTag = "role_templates"
+)
+
+func SystemPermissionCatalog(tags ...SystemTag) []PermissionSystem {
+	permissions := []PermissionSystem{
+		SystemRoleTemplateManage,
+		SystemRoleTemplateView,
+	}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionSystem) bool {
+		permissionTags := permissionInfoSystem[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoSystem = map[PermissionSystem]struct {
+	Description string
+	Tags        []SystemTag
+}{
+	SystemRoleTemplateManage: {
+		Description: "Управление шаблонами ролей",
+		Tags:        []SystemTag{SystemTagRoleTemplates},
+	},
+	SystemRoleTemplateView: {
+		Description: "Просмотр шаблонов ролей",
+		Tags:        []SystemTag{SystemTagRoleTemplates},
+	},
+}
+
+func (permission PermissionSystem) Tags() []SystemTag {
+	return slices.Clone(permissionInfoSystem[permission].Tags)
+}
+
+func (permission PermissionSystem) Description() string {
+	return permissionInfoSystem[permission].Description
+}
 
 const SystemAdministrator RelationSystem = "administrator"
 

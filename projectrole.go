@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -15,6 +16,49 @@ const TypeProjectRole authz.Type = "role/project_role"
 
 type RelationProjectRole authz.Relation
 type PermissionProjectRole authz.Permission
+
+type ProjectRoleTag string
+
+const (
+	ProjectRoleTagRoles ProjectRoleTag = "roles"
+)
+
+func ProjectRolePermissionCatalog(tags ...ProjectRoleTag) []PermissionProjectRole {
+	permissions := []PermissionProjectRole{
+		ProjectRoleManage,
+	}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionProjectRole) bool {
+		permissionTags := permissionInfoProjectRole[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoProjectRole = map[PermissionProjectRole]struct {
+	Description string
+	Tags        []ProjectRoleTag
+}{
+	ProjectRoleManage: {
+		Description: "Управление ролью",
+		Tags:        []ProjectRoleTag{ProjectRoleTagRoles},
+	},
+}
+
+func (permission PermissionProjectRole) Tags() []ProjectRoleTag {
+	return slices.Clone(permissionInfoProjectRole[permission].Tags)
+}
+
+func (permission PermissionProjectRole) Description() string {
+	return permissionInfoProjectRole[permission].Description
+}
 
 const ProjectRoleWorkspace RelationProjectRole = "workspace"
 

@@ -5,8 +5,12 @@ definition system/system {
     relation workspace: workspace/workspace
 
     // @denied("Недостаточно прав для управления шаблонами ролей")
+    // @tag("role_templates")
+    // @description("Управление шаблонами ролей")
     permission role_template_manage = administrator
 
     // @denied("Недостаточно прав для просмотра шаблонов ролей")
+    // @tag("role_templates")
+    // @description("Просмотр шаблонов ролей")
     permission role_template_view = role_template_manage + workspace->admin
 }

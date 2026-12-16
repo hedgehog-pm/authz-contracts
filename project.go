@@ -6,6 +6,7 @@ import (
 	"github.com/hedgehog-pm/authzed-codegen/pkg/authz"
 
 	"context"
+	"slices"
 	"time"
 )
 
@@ -13,6 +14,170 @@ const TypeProject authz.Type = "project/project"
 
 type RelationProject authz.Relation
 type PermissionProject authz.Permission
+
+type ProjectTag string
+
+const (
+	ProjectTagProject    ProjectTag = "project"
+	ProjectTagTasks      ProjectTag = "tasks"
+	ProjectTagMembers    ProjectTag = "members"
+	ProjectTagRoles      ProjectTag = "roles"
+	ProjectTagAssignable ProjectTag = "assignable"
+	ProjectTagBoards     ProjectTag = "boards"
+	ProjectTagModules    ProjectTag = "modules"
+	ProjectTagWorklogs   ProjectTag = "worklogs"
+)
+
+func ProjectPermissionCatalog(tags ...ProjectTag) []PermissionProject {
+	permissions := []PermissionProject{
+		ProjectProjectAdmin,
+		ProjectView,
+		ProjectTaskView,
+		ProjectMemberView,
+		ProjectEdit,
+		ProjectDelete,
+		ProjectRoleAssign,
+		ProjectTaskCreate,
+		ProjectTaskEdit,
+		ProjectTaskDelete,
+		ProjectBoardManage,
+		ProjectBoardView,
+		ProjectBoardCreate,
+		ProjectBoardEdit,
+		ProjectBoardDelete,
+		ProjectModuleManage,
+		ProjectModuleView,
+		ProjectModuleCreate,
+		ProjectModuleEdit,
+		ProjectModuleDelete,
+		ProjectWorklogCreate,
+		ProjectWorklogEdit,
+		ProjectWorklogDelete,
+		ProjectWorklogView,
+	}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionProject) bool {
+		permissionTags := permissionInfoProject[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoProject = map[PermissionProject]struct {
+	Description string
+	Tags        []ProjectTag
+}{
+	ProjectProjectAdmin: {
+		Description: "Администрирование проекта",
+	},
+	ProjectView: {
+		Description: "Просмотр проекта",
+		Tags:        []ProjectTag{ProjectTagProject},
+	},
+	ProjectTaskView: {
+		Description: "Просмотр задач",
+		Tags:        []ProjectTag{ProjectTagTasks},
+	},
+	ProjectMemberView: {
+		Description: "Просмотр участников проекта",
+		Tags:        []ProjectTag{ProjectTagMembers},
+	},
+	ProjectEdit: {
+		Description: "Редактирование проекта",
+		Tags:        []ProjectTag{ProjectTagProject},
+	},
+	ProjectDelete: {
+		Description: "Удаление проекта",
+		Tags:        []ProjectTag{ProjectTagProject},
+	},
+	ProjectRoleAssign: {
+		Description: "Назначение и снятие ролей",
+		Tags:        []ProjectTag{ProjectTagRoles},
+	},
+	ProjectTaskCreate: {
+		Description: "Создание задач",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagTasks},
+	},
+	ProjectTaskEdit: {
+		Description: "Редактирование задач",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagTasks},
+	},
+	ProjectTaskDelete: {
+		Description: "Удаление задач",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagTasks},
+	},
+	ProjectBoardManage: {
+		Description: "Управление досками",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagBoards},
+	},
+	ProjectBoardView: {
+		Description: "Просмотр досок",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagBoards},
+	},
+	ProjectBoardCreate: {
+		Description: "Создание досок",
+		Tags:        []ProjectTag{ProjectTagBoards},
+	},
+	ProjectBoardEdit: {
+		Description: "Редактирование досок",
+		Tags:        []ProjectTag{ProjectTagBoards},
+	},
+	ProjectBoardDelete: {
+		Description: "Удаление досок",
+		Tags:        []ProjectTag{ProjectTagBoards},
+	},
+	ProjectModuleManage: {
+		Description: "Управление модулями",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagModules},
+	},
+	ProjectModuleView: {
+		Description: "Просмотр модулей",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagModules},
+	},
+	ProjectModuleCreate: {
+		Description: "Создание модулей",
+		Tags:        []ProjectTag{ProjectTagModules},
+	},
+	ProjectModuleEdit: {
+		Description: "Редактирование модулей",
+		Tags:        []ProjectTag{ProjectTagModules},
+	},
+	ProjectModuleDelete: {
+		Description: "Удаление модулей",
+		Tags:        []ProjectTag{ProjectTagModules},
+	},
+	ProjectWorklogCreate: {
+		Description: "Создание записей о трудозатратах",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagWorklogs},
+	},
+	ProjectWorklogEdit: {
+		Description: "Редактирование записей о трудозатратах",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagWorklogs},
+	},
+	ProjectWorklogDelete: {
+		Description: "Удаление записей о трудозатратах",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagWorklogs},
+	},
+	ProjectWorklogView: {
+		Description: "Просмотр записей о трудозатратах",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagWorklogs},
+	},
+}
+
+func (permission PermissionProject) Tags() []ProjectTag {
+	return slices.Clone(permissionInfoProject[permission].Tags)
+}
+
+func (permission PermissionProject) Description() string {
+	return permissionInfoProject[permission].Description
+}
 
 const ProjectWorkspace RelationProject = "workspace"
 
