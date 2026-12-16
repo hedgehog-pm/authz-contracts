@@ -3,9 +3,10 @@
 package authzcontracts
 
 import (
-	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
+	"github.com/hedgehog-pm/authzed-codegen/pkg/authz"
 
 	"context"
+	"slices"
 	"time"
 )
 
@@ -13,6 +14,170 @@ const TypeProject authz.Type = "project/project"
 
 type RelationProject authz.Relation
 type PermissionProject authz.Permission
+
+type ProjectTag string
+
+const (
+	ProjectTagProject    ProjectTag = "project"
+	ProjectTagTasks      ProjectTag = "tasks"
+	ProjectTagMembers    ProjectTag = "members"
+	ProjectTagRoles      ProjectTag = "roles"
+	ProjectTagAssignable ProjectTag = "assignable"
+	ProjectTagBoards     ProjectTag = "boards"
+	ProjectTagModules    ProjectTag = "modules"
+	ProjectTagWorklogs   ProjectTag = "worklogs"
+)
+
+func ProjectPermissionCatalog(tags ...ProjectTag) []PermissionProject {
+	permissions := []PermissionProject{
+		ProjectProjectAdmin,
+		ProjectView,
+		ProjectTaskView,
+		ProjectMemberView,
+		ProjectEdit,
+		ProjectDelete,
+		ProjectRoleAssign,
+		ProjectTaskCreate,
+		ProjectTaskEdit,
+		ProjectTaskDelete,
+		ProjectBoardManage,
+		ProjectBoardView,
+		ProjectBoardCreate,
+		ProjectBoardEdit,
+		ProjectBoardDelete,
+		ProjectModuleManage,
+		ProjectModuleView,
+		ProjectModuleCreate,
+		ProjectModuleEdit,
+		ProjectModuleDelete,
+		ProjectWorklogCreate,
+		ProjectWorklogEdit,
+		ProjectWorklogDelete,
+		ProjectWorklogView,
+	}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionProject) bool {
+		permissionTags := permissionInfoProject[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoProject = map[PermissionProject]struct {
+	Description string
+	Tags        []ProjectTag
+}{
+	ProjectProjectAdmin: {
+		Description: "Администрирование проекта",
+	},
+	ProjectView: {
+		Description: "Просмотр проекта",
+		Tags:        []ProjectTag{ProjectTagProject},
+	},
+	ProjectTaskView: {
+		Description: "Просмотр задач",
+		Tags:        []ProjectTag{ProjectTagTasks},
+	},
+	ProjectMemberView: {
+		Description: "Просмотр участников проекта",
+		Tags:        []ProjectTag{ProjectTagMembers},
+	},
+	ProjectEdit: {
+		Description: "Редактирование проекта",
+		Tags:        []ProjectTag{ProjectTagProject},
+	},
+	ProjectDelete: {
+		Description: "Удаление проекта",
+		Tags:        []ProjectTag{ProjectTagProject},
+	},
+	ProjectRoleAssign: {
+		Description: "Назначение и снятие ролей",
+		Tags:        []ProjectTag{ProjectTagRoles},
+	},
+	ProjectTaskCreate: {
+		Description: "Создание задач",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagTasks},
+	},
+	ProjectTaskEdit: {
+		Description: "Редактирование задач",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagTasks},
+	},
+	ProjectTaskDelete: {
+		Description: "Удаление задач",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagTasks},
+	},
+	ProjectBoardManage: {
+		Description: "Управление досками",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagBoards},
+	},
+	ProjectBoardView: {
+		Description: "Просмотр досок",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagBoards},
+	},
+	ProjectBoardCreate: {
+		Description: "Создание досок",
+		Tags:        []ProjectTag{ProjectTagBoards},
+	},
+	ProjectBoardEdit: {
+		Description: "Редактирование досок",
+		Tags:        []ProjectTag{ProjectTagBoards},
+	},
+	ProjectBoardDelete: {
+		Description: "Удаление досок",
+		Tags:        []ProjectTag{ProjectTagBoards},
+	},
+	ProjectModuleManage: {
+		Description: "Управление модулями",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagModules},
+	},
+	ProjectModuleView: {
+		Description: "Просмотр модулей",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagModules},
+	},
+	ProjectModuleCreate: {
+		Description: "Создание модулей",
+		Tags:        []ProjectTag{ProjectTagModules},
+	},
+	ProjectModuleEdit: {
+		Description: "Редактирование модулей",
+		Tags:        []ProjectTag{ProjectTagModules},
+	},
+	ProjectModuleDelete: {
+		Description: "Удаление модулей",
+		Tags:        []ProjectTag{ProjectTagModules},
+	},
+	ProjectWorklogCreate: {
+		Description: "Создание записей о трудозатратах",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagWorklogs},
+	},
+	ProjectWorklogEdit: {
+		Description: "Редактирование записей о трудозатратах",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagWorklogs},
+	},
+	ProjectWorklogDelete: {
+		Description: "Удаление записей о трудозатратах",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagWorklogs},
+	},
+	ProjectWorklogView: {
+		Description: "Просмотр записей о трудозатратах",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagWorklogs},
+	},
+}
+
+func (permission PermissionProject) Tags() []ProjectTag {
+	return slices.Clone(permissionInfoProject[permission].Tags)
+}
+
+func (permission PermissionProject) Description() string {
+	return permissionInfoProject[permission].Description
+}
 
 const ProjectWorkspace RelationProject = "workspace"
 
@@ -35,7 +200,7 @@ type ProjectParticipantObjects struct {
 const ProjectRoleAssignment RelationProject = "role_assignment"
 
 type ProjectRoleAssignmentObjects struct {
-	Projectassignment []Projectassignment
+	ProjectAssignment []ProjectAssignment
 }
 
 type Project authz.ID
@@ -102,11 +267,11 @@ func (project Project) CreateParticipantRelations(ctx context.Context, objects P
 	return nil
 }
 func (project Project) CreateRoleAssignmentRelations(ctx context.Context, objects ProjectRoleAssignmentObjects) error {
-	if len(objects.Projectassignment) > 0 {
+	if len(objects.ProjectAssignment) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
-		}, authz.Relation(ProjectRoleAssignment), TypeProjectassignment, authz.IDs(objects.Projectassignment))
+		}, authz.Relation(ProjectRoleAssignment), TypeProjectAssignment, authz.IDs(objects.ProjectAssignment))
 		if err != nil {
 			return err
 		}
@@ -193,11 +358,11 @@ func (project Project) PurgeParticipantRelations(ctx context.Context) error {
 }
 
 func (project Project) DeleteRoleAssignmentRelations(ctx context.Context, objects ProjectRoleAssignmentObjects) error {
-	if len(objects.Projectassignment) > 0 {
+	if len(objects.ProjectAssignment) > 0 {
 		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
-		}, authz.Relation(ProjectRoleAssignment), TypeProjectassignment, authz.IDs(objects.Projectassignment))
+		}, authz.Relation(ProjectRoleAssignment), TypeProjectAssignment, authz.IDs(objects.ProjectAssignment))
 		if err != nil {
 			return err
 		}
@@ -337,32 +502,32 @@ func (project Project) ReadParticipantUserRelations(ctx context.Context) ([]Proj
 	return rels, nil
 }
 
-type ProjectRoleAssignmentProjectassignmentRelation struct {
-	ID            Projectassignment
+type ProjectRoleAssignmentProjectAssignmentRelation struct {
+	ID            ProjectAssignment
 	SubRelation   string
 	CaveatName    string
 	CaveatContext map[string]any
 	ExpiresAt     *time.Time
 }
 
-func (r ProjectRoleAssignmentProjectassignmentRelation) RelationID() Projectassignment { return r.ID }
+func (r ProjectRoleAssignmentProjectAssignmentRelation) RelationID() ProjectAssignment { return r.ID }
 
-func (project Project) ReadRoleAssignmentProjectassignmentRelations(ctx context.Context) ([]ProjectRoleAssignmentProjectassignmentRelation, error) {
+func (project Project) ReadRoleAssignmentProjectAssignmentRelations(ctx context.Context) ([]ProjectRoleAssignmentProjectAssignmentRelation, error) {
 	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
 		Type: TypeProject,
 		ID:   authz.ID(project),
-	}, authz.Relation(ProjectRoleAssignment), TypeProjectassignment)
+	}, authz.Relation(ProjectRoleAssignment), TypeProjectAssignment)
 	if err != nil {
 		return nil, err
 	}
 
-	rels := make([]ProjectRoleAssignmentProjectassignmentRelation, 0, len(tuples))
+	rels := make([]ProjectRoleAssignmentProjectAssignmentRelation, 0, len(tuples))
 	for _, t := range tuples {
 		if t.ID == authz.WildcardID {
 			continue
 		}
-		rels = append(rels, ProjectRoleAssignmentProjectassignmentRelation{
-			ID:            Projectassignment(t.ID),
+		rels = append(rels, ProjectRoleAssignmentProjectAssignmentRelation{
+			ID:            ProjectAssignment(t.ID),
 			SubRelation:   t.SubRelation,
 			CaveatName:    t.CaveatName,
 			CaveatContext: t.CaveatContext,
@@ -452,6 +617,108 @@ func LookupViewProjectResources(ctx context.Context, input CheckProjectViewInput
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
 			TypeProject, authz.Permission(ProjectView),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectTaskView PermissionProject = "task_view"
+
+type CheckProjectTaskViewInputs struct {
+	User []User
+}
+
+func (project Project) CheckTaskView(ctx context.Context, input CheckProjectTaskViewInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectTaskView), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupTaskViewProjectResources(ctx context.Context, input CheckProjectTaskViewInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectTaskView),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectMemberView PermissionProject = "member_view"
+
+type CheckProjectMemberViewInputs struct {
+	User []User
+}
+
+func (project Project) CheckMemberView(ctx context.Context, input CheckProjectMemberViewInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectMemberView), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupMemberViewProjectResources(ctx context.Context, input CheckProjectMemberViewInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectMemberView),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -780,57 +1047,6 @@ func LookupTaskDeleteProjectResources(ctx context.Context, input CheckProjectTas
 	return ProjectLookupResult{}, nil
 }
 
-const ProjectBoardView PermissionProject = "board_view"
-
-type CheckProjectBoardViewInputs struct {
-	User []User
-}
-
-func (project Project) CheckBoardView(ctx context.Context, input CheckProjectBoardViewInputs) (bool, error) {
-	if len(input.User) == 0 && true {
-		return false, authz.ErrNoInput
-	}
-
-	if len(input.User) > 0 {
-		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
-			Type: TypeProject,
-			ID:   authz.ID(project),
-		}, authz.Permission(ProjectBoardView), TypeUser, authz.IDs(input.User))
-		if err != nil {
-			return false, err
-		}
-	}
-
-	return true, nil
-}
-
-func LookupBoardViewProjectResources(ctx context.Context, input CheckProjectBoardViewInputs) (ProjectLookupResult, error) {
-
-	if len(input.User) > 0 {
-		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeProject, authz.Permission(ProjectBoardView),
-			TypeUser, authz.IDs(input.User),
-		)
-		if err != nil {
-			return ProjectLookupResult{}, err
-		}
-
-		out := ProjectLookupResult{
-			Definite:    authz.FromIDs[Project](result.Definite),
-			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
-		}
-		for _, c := range result.Conditional {
-			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
-				ID:          Project(c.ID),
-				MissingKeys: c.MissingKeys,
-			})
-		}
-		return out, nil
-	}
-
-	return ProjectLookupResult{}, nil
-}
-
 const ProjectBoardManage PermissionProject = "board_manage"
 
 type CheckProjectBoardManageInputs struct {
@@ -882,13 +1098,13 @@ func LookupBoardManageProjectResources(ctx context.Context, input CheckProjectBo
 	return ProjectLookupResult{}, nil
 }
 
-const ProjectModuleView PermissionProject = "module_view"
+const ProjectBoardView PermissionProject = "board_view"
 
-type CheckProjectModuleViewInputs struct {
+type CheckProjectBoardViewInputs struct {
 	User []User
 }
 
-func (project Project) CheckModuleView(ctx context.Context, input CheckProjectModuleViewInputs) (bool, error) {
+func (project Project) CheckBoardView(ctx context.Context, input CheckProjectBoardViewInputs) (bool, error) {
 	if len(input.User) == 0 && true {
 		return false, authz.ErrNoInput
 	}
@@ -897,7 +1113,7 @@ func (project Project) CheckModuleView(ctx context.Context, input CheckProjectMo
 		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
-		}, authz.Permission(ProjectModuleView), TypeUser, authz.IDs(input.User))
+		}, authz.Permission(ProjectBoardView), TypeUser, authz.IDs(input.User))
 		if err != nil {
 			return false, err
 		}
@@ -906,11 +1122,164 @@ func (project Project) CheckModuleView(ctx context.Context, input CheckProjectMo
 	return true, nil
 }
 
-func LookupModuleViewProjectResources(ctx context.Context, input CheckProjectModuleViewInputs) (ProjectLookupResult, error) {
+func LookupBoardViewProjectResources(ctx context.Context, input CheckProjectBoardViewInputs) (ProjectLookupResult, error) {
 
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeProject, authz.Permission(ProjectModuleView),
+			TypeProject, authz.Permission(ProjectBoardView),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectBoardCreate PermissionProject = "board_create"
+
+type CheckProjectBoardCreateInputs struct {
+	User []User
+}
+
+func (project Project) CheckBoardCreate(ctx context.Context, input CheckProjectBoardCreateInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectBoardCreate), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupBoardCreateProjectResources(ctx context.Context, input CheckProjectBoardCreateInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectBoardCreate),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectBoardEdit PermissionProject = "board_edit"
+
+type CheckProjectBoardEditInputs struct {
+	User []User
+}
+
+func (project Project) CheckBoardEdit(ctx context.Context, input CheckProjectBoardEditInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectBoardEdit), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupBoardEditProjectResources(ctx context.Context, input CheckProjectBoardEditInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectBoardEdit),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectBoardDelete PermissionProject = "board_delete"
+
+type CheckProjectBoardDeleteInputs struct {
+	User []User
+}
+
+func (project Project) CheckBoardDelete(ctx context.Context, input CheckProjectBoardDeleteInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectBoardDelete), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupBoardDeleteProjectResources(ctx context.Context, input CheckProjectBoardDeleteInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectBoardDelete),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -984,13 +1353,13 @@ func LookupModuleManageProjectResources(ctx context.Context, input CheckProjectM
 	return ProjectLookupResult{}, nil
 }
 
-const ProjectWorklogView PermissionProject = "worklog_view"
+const ProjectModuleView PermissionProject = "module_view"
 
-type CheckProjectWorklogViewInputs struct {
+type CheckProjectModuleViewInputs struct {
 	User []User
 }
 
-func (project Project) CheckWorklogView(ctx context.Context, input CheckProjectWorklogViewInputs) (bool, error) {
+func (project Project) CheckModuleView(ctx context.Context, input CheckProjectModuleViewInputs) (bool, error) {
 	if len(input.User) == 0 && true {
 		return false, authz.ErrNoInput
 	}
@@ -999,7 +1368,7 @@ func (project Project) CheckWorklogView(ctx context.Context, input CheckProjectW
 		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
-		}, authz.Permission(ProjectWorklogView), TypeUser, authz.IDs(input.User))
+		}, authz.Permission(ProjectModuleView), TypeUser, authz.IDs(input.User))
 		if err != nil {
 			return false, err
 		}
@@ -1008,11 +1377,164 @@ func (project Project) CheckWorklogView(ctx context.Context, input CheckProjectW
 	return true, nil
 }
 
-func LookupWorklogViewProjectResources(ctx context.Context, input CheckProjectWorklogViewInputs) (ProjectLookupResult, error) {
+func LookupModuleViewProjectResources(ctx context.Context, input CheckProjectModuleViewInputs) (ProjectLookupResult, error) {
 
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeProject, authz.Permission(ProjectWorklogView),
+			TypeProject, authz.Permission(ProjectModuleView),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectModuleCreate PermissionProject = "module_create"
+
+type CheckProjectModuleCreateInputs struct {
+	User []User
+}
+
+func (project Project) CheckModuleCreate(ctx context.Context, input CheckProjectModuleCreateInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectModuleCreate), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupModuleCreateProjectResources(ctx context.Context, input CheckProjectModuleCreateInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectModuleCreate),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectModuleEdit PermissionProject = "module_edit"
+
+type CheckProjectModuleEditInputs struct {
+	User []User
+}
+
+func (project Project) CheckModuleEdit(ctx context.Context, input CheckProjectModuleEditInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectModuleEdit), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupModuleEditProjectResources(ctx context.Context, input CheckProjectModuleEditInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectModuleEdit),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectModuleDelete PermissionProject = "module_delete"
+
+type CheckProjectModuleDeleteInputs struct {
+	User []User
+}
+
+func (project Project) CheckModuleDelete(ctx context.Context, input CheckProjectModuleDeleteInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectModuleDelete), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupModuleDeleteProjectResources(ctx context.Context, input CheckProjectModuleDeleteInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectModuleDelete),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -1188,6 +1710,57 @@ func LookupWorklogDeleteProjectResources(ctx context.Context, input CheckProject
 	return ProjectLookupResult{}, nil
 }
 
+const ProjectWorklogView PermissionProject = "worklog_view"
+
+type CheckProjectWorklogViewInputs struct {
+	User []User
+}
+
+func (project Project) CheckWorklogView(ctx context.Context, input CheckProjectWorklogViewInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectWorklogView), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupWorklogViewProjectResources(ctx context.Context, input CheckProjectWorklogViewInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectWorklogView),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
 func (project Project) LookupProjectAdminUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
@@ -1257,6 +1830,78 @@ func (project Project) LookupViewUserWildcardSubjects(ctx context.Context) (bool
 			ID:   authz.ID(project),
 		},
 		authz.Permission(ProjectView), TypeUser,
+	)
+}
+
+func (project Project) LookupTaskViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectTaskView), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupTaskViewUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectTaskView), TypeUser,
+	)
+}
+
+func (project Project) LookupMemberViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectMemberView), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupMemberViewUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectMemberView), TypeUser,
 	)
 }
 
@@ -1476,42 +2121,6 @@ func (project Project) LookupTaskDeleteUserWildcardSubjects(ctx context.Context)
 	)
 }
 
-func (project Project) LookupBoardViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
-
-	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
-		authz.Resource{
-			Type: TypeProject,
-			ID:   authz.ID(project),
-		},
-		authz.Permission(ProjectBoardView), TypeUser,
-	)
-	if err != nil {
-		return UserLookupResult{}, err
-	}
-
-	out := UserLookupResult{
-		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
-		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
-	}
-	for _, c := range result.Conditional {
-		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
-			ID:          User(c.ID),
-			MissingKeys: c.MissingKeys,
-		})
-	}
-	return out, nil
-}
-
-func (project Project) LookupBoardViewUserWildcardSubjects(ctx context.Context) (bool, error) {
-	return authz.GetEngine(ctx).HasPublicSubject(ctx,
-		authz.Resource{
-			Type: TypeProject,
-			ID:   authz.ID(project),
-		},
-		authz.Permission(ProjectBoardView), TypeUser,
-	)
-}
-
 func (project Project) LookupBoardManageUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
@@ -1548,14 +2157,14 @@ func (project Project) LookupBoardManageUserWildcardSubjects(ctx context.Context
 	)
 }
 
-func (project Project) LookupModuleViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
+func (project Project) LookupBoardViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
 		authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
 		},
-		authz.Permission(ProjectModuleView), TypeUser,
+		authz.Permission(ProjectBoardView), TypeUser,
 	)
 	if err != nil {
 		return UserLookupResult{}, err
@@ -1574,13 +2183,121 @@ func (project Project) LookupModuleViewUserSubjects(ctx context.Context) (UserLo
 	return out, nil
 }
 
-func (project Project) LookupModuleViewUserWildcardSubjects(ctx context.Context) (bool, error) {
+func (project Project) LookupBoardViewUserWildcardSubjects(ctx context.Context) (bool, error) {
 	return authz.GetEngine(ctx).HasPublicSubject(ctx,
 		authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
 		},
-		authz.Permission(ProjectModuleView), TypeUser,
+		authz.Permission(ProjectBoardView), TypeUser,
+	)
+}
+
+func (project Project) LookupBoardCreateUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectBoardCreate), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupBoardCreateUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectBoardCreate), TypeUser,
+	)
+}
+
+func (project Project) LookupBoardEditUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectBoardEdit), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupBoardEditUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectBoardEdit), TypeUser,
+	)
+}
+
+func (project Project) LookupBoardDeleteUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectBoardDelete), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupBoardDeleteUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectBoardDelete), TypeUser,
 	)
 }
 
@@ -1620,14 +2337,14 @@ func (project Project) LookupModuleManageUserWildcardSubjects(ctx context.Contex
 	)
 }
 
-func (project Project) LookupWorklogViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
+func (project Project) LookupModuleViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
 		authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
 		},
-		authz.Permission(ProjectWorklogView), TypeUser,
+		authz.Permission(ProjectModuleView), TypeUser,
 	)
 	if err != nil {
 		return UserLookupResult{}, err
@@ -1646,13 +2363,121 @@ func (project Project) LookupWorklogViewUserSubjects(ctx context.Context) (UserL
 	return out, nil
 }
 
-func (project Project) LookupWorklogViewUserWildcardSubjects(ctx context.Context) (bool, error) {
+func (project Project) LookupModuleViewUserWildcardSubjects(ctx context.Context) (bool, error) {
 	return authz.GetEngine(ctx).HasPublicSubject(ctx,
 		authz.Resource{
 			Type: TypeProject,
 			ID:   authz.ID(project),
 		},
-		authz.Permission(ProjectWorklogView), TypeUser,
+		authz.Permission(ProjectModuleView), TypeUser,
+	)
+}
+
+func (project Project) LookupModuleCreateUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectModuleCreate), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupModuleCreateUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectModuleCreate), TypeUser,
+	)
+}
+
+func (project Project) LookupModuleEditUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectModuleEdit), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupModuleEditUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectModuleEdit), TypeUser,
+	)
+}
+
+func (project Project) LookupModuleDeleteUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectModuleDelete), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupModuleDeleteUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectModuleDelete), TypeUser,
 	)
 }
 
@@ -1762,4 +2587,404 @@ func (project Project) LookupWorklogDeleteUserWildcardSubjects(ctx context.Conte
 		},
 		authz.Permission(ProjectWorklogDelete), TypeUser,
 	)
+}
+
+func (project Project) LookupWorklogViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectWorklogView), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupWorklogViewUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectWorklogView), TypeUser,
+	)
+}
+
+func (project Project) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeProject, IDs: []authz.ID{authz.ID(project)}}
+}
+
+func (project Project) RequireProjectAdmin(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckProjectAdmin(ctx, CheckProjectProjectAdminInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanProjectAdmin(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireProjectAdmin(ctx))
+}
+
+func (project Project) RequireView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckView(ctx, CheckProjectViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireView(ctx))
+}
+
+func (project Project) RequireTaskView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckTaskView(ctx, CheckProjectTaskViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanTaskView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireTaskView(ctx))
+}
+
+func (project Project) RequireMemberView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckMemberView(ctx, CheckProjectMemberViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanMemberView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireMemberView(ctx))
+}
+
+func (project Project) RequireEdit(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckEdit(ctx, CheckProjectEditInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanEdit(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireEdit(ctx))
+}
+
+func (project Project) RequireDelete(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckDelete(ctx, CheckProjectDeleteInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanDelete(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireDelete(ctx))
+}
+
+func (project Project) RequireRoleAssign(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckRoleAssign(ctx, CheckProjectRoleAssignInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanRoleAssign(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireRoleAssign(ctx))
+}
+
+func (project Project) RequireTaskCreate(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckTaskCreate(ctx, CheckProjectTaskCreateInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanTaskCreate(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireTaskCreate(ctx))
+}
+
+func (project Project) RequireTaskEdit(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckTaskEdit(ctx, CheckProjectTaskEditInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanTaskEdit(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireTaskEdit(ctx))
+}
+
+func (project Project) RequireTaskDelete(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckTaskDelete(ctx, CheckProjectTaskDeleteInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanTaskDelete(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireTaskDelete(ctx))
+}
+
+func (project Project) RequireBoardManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckBoardManage(ctx, CheckProjectBoardManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanBoardManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireBoardManage(ctx))
+}
+
+func (project Project) RequireBoardView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckBoardView(ctx, CheckProjectBoardViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanBoardView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireBoardView(ctx))
+}
+
+func (project Project) RequireBoardCreate(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckBoardCreate(ctx, CheckProjectBoardCreateInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanBoardCreate(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireBoardCreate(ctx))
+}
+
+func (project Project) RequireBoardEdit(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckBoardEdit(ctx, CheckProjectBoardEditInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanBoardEdit(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireBoardEdit(ctx))
+}
+
+func (project Project) RequireBoardDelete(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckBoardDelete(ctx, CheckProjectBoardDeleteInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanBoardDelete(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireBoardDelete(ctx))
+}
+
+func (project Project) RequireModuleManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckModuleManage(ctx, CheckProjectModuleManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanModuleManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireModuleManage(ctx))
+}
+
+func (project Project) RequireModuleView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckModuleView(ctx, CheckProjectModuleViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanModuleView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireModuleView(ctx))
+}
+
+func (project Project) RequireModuleCreate(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckModuleCreate(ctx, CheckProjectModuleCreateInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanModuleCreate(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireModuleCreate(ctx))
+}
+
+func (project Project) RequireModuleEdit(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckModuleEdit(ctx, CheckProjectModuleEditInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanModuleEdit(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireModuleEdit(ctx))
+}
+
+func (project Project) RequireModuleDelete(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckModuleDelete(ctx, CheckProjectModuleDeleteInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanModuleDelete(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireModuleDelete(ctx))
+}
+
+func (project Project) RequireWorklogCreate(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckWorklogCreate(ctx, CheckProjectWorklogCreateInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanWorklogCreate(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireWorklogCreate(ctx))
+}
+
+func (project Project) RequireWorklogEdit(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckWorklogEdit(ctx, CheckProjectWorklogEditInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanWorklogEdit(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireWorklogEdit(ctx))
+}
+
+func (project Project) RequireWorklogDelete(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckWorklogDelete(ctx, CheckProjectWorklogDeleteInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanWorklogDelete(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireWorklogDelete(ctx))
+}
+
+func (project Project) RequireWorklogView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckWorklogView(ctx, CheckProjectWorklogViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanWorklogView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireWorklogView(ctx))
 }

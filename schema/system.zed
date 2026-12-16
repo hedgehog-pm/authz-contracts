@@ -1,5 +1,16 @@
 definition system/system {
     relation administrator: user/user
+    // Обратная связь нужна, чтобы проверять доступ к общим шаблонам
+    // без поиска рабочих пространств, в которых пользователь администратор.
+    relation workspace: workspace/workspace
 
+    // @denied("Недостаточно прав для управления шаблонами ролей")
+    // @tag("role_templates")
+    // @description("Управление шаблонами ролей")
     permission role_template_manage = administrator
+
+    // @denied("Недостаточно прав для просмотра шаблонов ролей")
+    // @tag("role_templates")
+    // @description("Просмотр шаблонов ролей")
+    permission role_template_view = role_template_manage + workspace->admin
 }

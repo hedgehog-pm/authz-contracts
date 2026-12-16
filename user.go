@@ -3,17 +3,50 @@
 package authzcontracts
 
 import (
-	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
+	"github.com/hedgehog-pm/authzed-codegen/pkg/authz"
 
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 )
 
 const TypeUser authz.Type = "user/user"
 
 type RelationUser authz.Relation
 type PermissionUser authz.Permission
+
+type UserTag string
+
+func UserPermissionCatalog(tags ...UserTag) []PermissionUser {
+	permissions := []PermissionUser{}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionUser) bool {
+		permissionTags := permissionInfoUser[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoUser = map[PermissionUser]struct {
+	Description string
+	Tags        []UserTag
+}{}
+
+func (permission PermissionUser) Tags() []UserTag {
+	return slices.Clone(permissionInfoUser[permission].Tags)
+}
+
+func (permission PermissionUser) Description() string {
+	return permissionInfoUser[permission].Description
+}
 
 type User authz.ID
 
@@ -59,18 +92,18 @@ func (user User) PurgeRelationsAsSubject(ctx context.Context) error {
 		errs = append(errs, fmt.Errorf("purge User as subject of project/project: %w", err))
 	}
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("role/projectassignment"),
+		ResourceType: authz.Type("role/project_assignment"),
 		SubjectType:  TypeUser,
 		SubjectID:    authz.ID(user),
 	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge User as subject of role/projectassignment: %w", err))
+		errs = append(errs, fmt.Errorf("purge User as subject of role/project_assignment: %w", err))
 	}
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
-		ResourceType: authz.Type("role/projectrole"),
+		ResourceType: authz.Type("role/project_role"),
 		SubjectType:  TypeUser,
 		SubjectID:    authz.ID(user),
 	}, authz.DeleteOptions{}); err != nil {
-		errs = append(errs, fmt.Errorf("purge User as subject of role/projectrole: %w", err))
+		errs = append(errs, fmt.Errorf("purge User as subject of role/project_role: %w", err))
 	}
 	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
 		ResourceType: authz.Type("system/system"),
@@ -87,4 +120,8 @@ func (user User) PurgeRelationsAsSubject(ctx context.Context) error {
 		errs = append(errs, fmt.Errorf("purge User as subject of workspace/workspace: %w", err))
 	}
 	return errors.Join(errs...)
+}
+
+func (user User) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeUser, IDs: []authz.ID{authz.ID(user)}}
 }

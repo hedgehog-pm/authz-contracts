@@ -3,11 +3,12 @@
 package authzcontracts
 
 import (
-	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
+	"github.com/hedgehog-pm/authzed-codegen/pkg/authz"
 
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -16,10 +17,64 @@ const TypeSystem authz.Type = "system/system"
 type RelationSystem authz.Relation
 type PermissionSystem authz.Permission
 
+type SystemTag string
+
+const (
+	SystemTagRoleTemplates SystemTag = "role_templates"
+)
+
+func SystemPermissionCatalog(tags ...SystemTag) []PermissionSystem {
+	permissions := []PermissionSystem{
+		SystemRoleTemplateManage,
+		SystemRoleTemplateView,
+	}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionSystem) bool {
+		permissionTags := permissionInfoSystem[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoSystem = map[PermissionSystem]struct {
+	Description string
+	Tags        []SystemTag
+}{
+	SystemRoleTemplateManage: {
+		Description: "Управление шаблонами ролей",
+		Tags:        []SystemTag{SystemTagRoleTemplates},
+	},
+	SystemRoleTemplateView: {
+		Description: "Просмотр шаблонов ролей",
+		Tags:        []SystemTag{SystemTagRoleTemplates},
+	},
+}
+
+func (permission PermissionSystem) Tags() []SystemTag {
+	return slices.Clone(permissionInfoSystem[permission].Tags)
+}
+
+func (permission PermissionSystem) Description() string {
+	return permissionInfoSystem[permission].Description
+}
+
 const SystemAdministrator RelationSystem = "administrator"
 
 type SystemAdministratorObjects struct {
 	User []User
+}
+
+const SystemWorkspace RelationSystem = "workspace"
+
+type SystemWorkspaceObjects struct {
+	Workspace []Workspace
 }
 
 type System authz.ID
@@ -61,6 +116,18 @@ func (system System) CreateAdministratorRelations(ctx context.Context, objects S
 	}
 	return nil
 }
+func (system System) CreateWorkspaceRelations(ctx context.Context, objects SystemWorkspaceObjects) error {
+	if len(objects.Workspace) > 0 {
+		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
+			Type: TypeSystem,
+			ID:   authz.ID(system),
+		}, authz.Relation(SystemWorkspace), TypeWorkspace, authz.IDs(objects.Workspace))
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 func (system System) DeleteAdministratorRelations(ctx context.Context, objects SystemAdministratorObjects) error {
 	if len(objects.User) > 0 {
@@ -84,6 +151,32 @@ func (system System) PurgeAdministratorRelations(ctx context.Context) error {
 		ResourceType: TypeSystem,
 		ResourceID:   authz.ID(system),
 		Relation:     authz.Relation(SystemAdministrator),
+	}, authz.DeleteOptions{})
+	return err
+}
+
+func (system System) DeleteWorkspaceRelations(ctx context.Context, objects SystemWorkspaceObjects) error {
+	if len(objects.Workspace) > 0 {
+		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
+			Type: TypeSystem,
+			ID:   authz.ID(system),
+		}, authz.Relation(SystemWorkspace), TypeWorkspace, authz.IDs(objects.Workspace))
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// PurgeWorkspaceRelations deletes every workspace relationship on this
+// System, regardless of subject — clears the relation entirely. Unlike
+// DeleteWorkspaceRelations (which revokes the specific subjects you pass),
+// use this when workspace as a whole no longer applies to this System.
+func (system System) PurgeWorkspaceRelations(ctx context.Context) error {
+	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: TypeSystem,
+		ResourceID:   authz.ID(system),
+		Relation:     authz.Relation(SystemWorkspace),
 	}, authz.DeleteOptions{})
 	return err
 }
@@ -156,6 +249,41 @@ func (system System) ReadAdministratorUserRelations(ctx context.Context) ([]Syst
 	return rels, nil
 }
 
+type SystemWorkspaceWorkspaceRelation struct {
+	ID            Workspace
+	SubRelation   string
+	CaveatName    string
+	CaveatContext map[string]any
+	ExpiresAt     *time.Time
+}
+
+func (r SystemWorkspaceWorkspaceRelation) RelationID() Workspace { return r.ID }
+
+func (system System) ReadWorkspaceWorkspaceRelations(ctx context.Context) ([]SystemWorkspaceWorkspaceRelation, error) {
+	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
+		Type: TypeSystem,
+		ID:   authz.ID(system),
+	}, authz.Relation(SystemWorkspace), TypeWorkspace)
+	if err != nil {
+		return nil, err
+	}
+
+	rels := make([]SystemWorkspaceWorkspaceRelation, 0, len(tuples))
+	for _, t := range tuples {
+		if t.ID == authz.WildcardID {
+			continue
+		}
+		rels = append(rels, SystemWorkspaceWorkspaceRelation{
+			ID:            Workspace(t.ID),
+			SubRelation:   t.SubRelation,
+			CaveatName:    t.CaveatName,
+			CaveatContext: t.CaveatContext,
+			ExpiresAt:     t.ExpiresAt,
+		})
+	}
+	return rels, nil
+}
+
 const SystemRoleTemplateManage PermissionSystem = "role_template_manage"
 
 type CheckSystemRoleTemplateManageInputs struct {
@@ -185,6 +313,57 @@ func LookupRoleTemplateManageSystemResources(ctx context.Context, input CheckSys
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
 			TypeSystem, authz.Permission(SystemRoleTemplateManage),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return SystemLookupResult{}, err
+		}
+
+		out := SystemLookupResult{
+			Definite:    authz.FromIDs[System](result.Definite),
+			Conditional: make([]SystemConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, SystemConditionalLookupEntry{
+				ID:          System(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return SystemLookupResult{}, nil
+}
+
+const SystemRoleTemplateView PermissionSystem = "role_template_view"
+
+type CheckSystemRoleTemplateViewInputs struct {
+	User []User
+}
+
+func (system System) CheckRoleTemplateView(ctx context.Context, input CheckSystemRoleTemplateViewInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeSystem,
+			ID:   authz.ID(system),
+		}, authz.Permission(SystemRoleTemplateView), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupRoleTemplateViewSystemResources(ctx context.Context, input CheckSystemRoleTemplateViewInputs) (SystemLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeSystem, authz.Permission(SystemRoleTemplateView),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -241,4 +420,74 @@ func (system System) LookupRoleTemplateManageUserWildcardSubjects(ctx context.Co
 		},
 		authz.Permission(SystemRoleTemplateManage), TypeUser,
 	)
+}
+
+func (system System) LookupRoleTemplateViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeSystem,
+			ID:   authz.ID(system),
+		},
+		authz.Permission(SystemRoleTemplateView), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (system System) LookupRoleTemplateViewUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeSystem,
+			ID:   authz.ID(system),
+		},
+		authz.Permission(SystemRoleTemplateView), TypeUser,
+	)
+}
+
+func (system System) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeSystem, IDs: []authz.ID{authz.ID(system)}}
+}
+
+func (system System) RequireRoleTemplateManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return system.CheckRoleTemplateManage(ctx, CheckSystemRoleTemplateManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (system System) CanRoleTemplateManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(system.RequireRoleTemplateManage(ctx))
+}
+
+func (system System) RequireRoleTemplateView(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return system.CheckRoleTemplateView(ctx, CheckSystemRoleTemplateViewInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (system System) CanRoleTemplateView(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(system.RequireRoleTemplateView(ctx))
 }

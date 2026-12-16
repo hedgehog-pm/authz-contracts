@@ -3,11 +3,12 @@
 package authzcontracts
 
 import (
-	"github.com/danhtran94/authzed-codegen/v2/pkg/authz"
+	"github.com/hedgehog-pm/authzed-codegen/pkg/authz"
 
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -15,6 +16,59 @@ const TypeWorkspace authz.Type = "workspace/workspace"
 
 type RelationWorkspace authz.Relation
 type PermissionWorkspace authz.Permission
+
+type WorkspaceTag string
+
+const (
+	WorkspaceTagRoles    WorkspaceTag = "roles"
+	WorkspaceTagProjects WorkspaceTag = "projects"
+)
+
+func WorkspacePermissionCatalog(tags ...WorkspaceTag) []PermissionWorkspace {
+	permissions := []PermissionWorkspace{
+		WorkspaceAdmin,
+		WorkspaceRoleManage,
+		WorkspaceProjectCreate,
+	}
+	if len(tags) == 0 {
+		return permissions
+	}
+
+	return slices.DeleteFunc(permissions, func(permission PermissionWorkspace) bool {
+		permissionTags := permissionInfoWorkspace[permission].Tags
+		for _, tag := range tags {
+			if !slices.Contains(permissionTags, tag) {
+				return true
+			}
+		}
+		return false
+	})
+}
+
+var permissionInfoWorkspace = map[PermissionWorkspace]struct {
+	Description string
+	Tags        []WorkspaceTag
+}{
+	WorkspaceAdmin: {
+		Description: "Администрирование рабочего пространства",
+	},
+	WorkspaceRoleManage: {
+		Description: "Управление ролями рабочего пространства",
+		Tags:        []WorkspaceTag{WorkspaceTagRoles},
+	},
+	WorkspaceProjectCreate: {
+		Description: "Создание проектов",
+		Tags:        []WorkspaceTag{WorkspaceTagProjects},
+	},
+}
+
+func (permission PermissionWorkspace) Tags() []WorkspaceTag {
+	return slices.Clone(permissionInfoWorkspace[permission].Tags)
+}
+
+func (permission PermissionWorkspace) Description() string {
+	return permissionInfoWorkspace[permission].Description
+}
 
 const WorkspaceSystem RelationWorkspace = "system"
 
@@ -206,6 +260,20 @@ func (workspace Workspace) PurgeRelationsAsSubject(ctx context.Context) error {
 	}, authz.DeleteOptions{}); err != nil {
 		errs = append(errs, fmt.Errorf("purge Workspace as subject of project/project: %w", err))
 	}
+	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: authz.Type("role/project_role"),
+		SubjectType:  TypeWorkspace,
+		SubjectID:    authz.ID(workspace),
+	}, authz.DeleteOptions{}); err != nil {
+		errs = append(errs, fmt.Errorf("purge Workspace as subject of role/project_role: %w", err))
+	}
+	if _, err := eng.DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: authz.Type("system/system"),
+		SubjectType:  TypeWorkspace,
+		SubjectID:    authz.ID(workspace),
+	}, authz.DeleteOptions{}); err != nil {
+		errs = append(errs, fmt.Errorf("purge Workspace as subject of system/system: %w", err))
+	}
 	return errors.Join(errs...)
 }
 
@@ -343,57 +411,6 @@ func LookupAdminWorkspaceResources(ctx context.Context, input CheckWorkspaceAdmi
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
 			TypeWorkspace, authz.Permission(WorkspaceAdmin),
-			TypeUser, authz.IDs(input.User),
-		)
-		if err != nil {
-			return WorkspaceLookupResult{}, err
-		}
-
-		out := WorkspaceLookupResult{
-			Definite:    authz.FromIDs[Workspace](result.Definite),
-			Conditional: make([]WorkspaceConditionalLookupEntry, 0, len(result.Conditional)),
-		}
-		for _, c := range result.Conditional {
-			out.Conditional = append(out.Conditional, WorkspaceConditionalLookupEntry{
-				ID:          Workspace(c.ID),
-				MissingKeys: c.MissingKeys,
-			})
-		}
-		return out, nil
-	}
-
-	return WorkspaceLookupResult{}, nil
-}
-
-const WorkspaceRoleTemplateView PermissionWorkspace = "role_template_view"
-
-type CheckWorkspaceRoleTemplateViewInputs struct {
-	User []User
-}
-
-func (workspace Workspace) CheckRoleTemplateView(ctx context.Context, input CheckWorkspaceRoleTemplateViewInputs) (bool, error) {
-	if len(input.User) == 0 && true {
-		return false, authz.ErrNoInput
-	}
-
-	if len(input.User) > 0 {
-		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
-			Type: TypeWorkspace,
-			ID:   authz.ID(workspace),
-		}, authz.Permission(WorkspaceRoleTemplateView), TypeUser, authz.IDs(input.User))
-		if err != nil {
-			return false, err
-		}
-	}
-
-	return true, nil
-}
-
-func LookupRoleTemplateViewWorkspaceResources(ctx context.Context, input CheckWorkspaceRoleTemplateViewInputs) (WorkspaceLookupResult, error) {
-
-	if len(input.User) > 0 {
-		result, err := authz.GetEngine(ctx).LookupResources(ctx,
-			TypeWorkspace, authz.Permission(WorkspaceRoleTemplateView),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -554,42 +571,6 @@ func (workspace Workspace) LookupAdminUserWildcardSubjects(ctx context.Context) 
 	)
 }
 
-func (workspace Workspace) LookupRoleTemplateViewUserSubjects(ctx context.Context) (UserLookupResult, error) {
-
-	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
-		authz.Resource{
-			Type: TypeWorkspace,
-			ID:   authz.ID(workspace),
-		},
-		authz.Permission(WorkspaceRoleTemplateView), TypeUser,
-	)
-	if err != nil {
-		return UserLookupResult{}, err
-	}
-
-	out := UserLookupResult{
-		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
-		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
-	}
-	for _, c := range result.Conditional {
-		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
-			ID:          User(c.ID),
-			MissingKeys: c.MissingKeys,
-		})
-	}
-	return out, nil
-}
-
-func (workspace Workspace) LookupRoleTemplateViewUserWildcardSubjects(ctx context.Context) (bool, error) {
-	return authz.GetEngine(ctx).HasPublicSubject(ctx,
-		authz.Resource{
-			Type: TypeWorkspace,
-			ID:   authz.ID(workspace),
-		},
-		authz.Permission(WorkspaceRoleTemplateView), TypeUser,
-	)
-}
-
 func (workspace Workspace) LookupRoleManageUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
@@ -660,4 +641,53 @@ func (workspace Workspace) LookupProjectCreateUserWildcardSubjects(ctx context.C
 		},
 		authz.Permission(WorkspaceProjectCreate), TypeUser,
 	)
+}
+
+func (workspace Workspace) ToSubject() authz.Subject {
+	return authz.Subject{Type: TypeWorkspace, IDs: []authz.ID{authz.ID(workspace)}}
+}
+
+func (workspace Workspace) RequireAdmin(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return workspace.CheckAdmin(ctx, CheckWorkspaceAdminInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (workspace Workspace) CanAdmin(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(workspace.RequireAdmin(ctx))
+}
+
+func (workspace Workspace) RequireRoleManage(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return workspace.CheckRoleManage(ctx, CheckWorkspaceRoleManageInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (workspace Workspace) CanRoleManage(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(workspace.RequireRoleManage(ctx))
+}
+
+func (workspace Workspace) RequireProjectCreate(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return workspace.CheckProjectCreate(ctx, CheckWorkspaceProjectCreateInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (workspace Workspace) CanProjectCreate(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(workspace.RequireProjectCreate(ctx))
 }
