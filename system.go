@@ -104,6 +104,22 @@ func (system System) ToList() []System {
 	return []System{system}
 }
 
+func (resource System) Administrator(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeSystem, ID: authz.ID(resource)},
+		Relation: authz.Relation(SystemAdministrator),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
+func (resource System) Workspace(subject Workspace) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeSystem, ID: authz.ID(resource)},
+		Relation: authz.Relation(SystemWorkspace),
+		Subject:  authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)},
+	}
+}
+
 func (system System) CreateAdministratorRelations(ctx context.Context, objects SystemAdministratorObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{

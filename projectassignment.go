@@ -100,6 +100,22 @@ func (project_assignment ProjectAssignment) ToList() []ProjectAssignment {
 	return []ProjectAssignment{project_assignment}
 }
 
+func (resource ProjectAssignment) Role(subject ProjectRole) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectAssignmentRole),
+		Subject:  authz.Resource{Type: TypeProjectRole, ID: authz.ID(subject)},
+	}
+}
+
+func (resource ProjectAssignment) AssignedUser(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectAssignmentAssignedUser),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
 func (project_assignment ProjectAssignment) CreateRoleRelations(ctx context.Context, objects ProjectAssignmentRoleObjects) error {
 	if len(objects.ProjectRole) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{

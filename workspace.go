@@ -115,6 +115,30 @@ func (workspace Workspace) ToList() []Workspace {
 	return []Workspace{workspace}
 }
 
+func (resource Workspace) System(subject System) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeWorkspace, ID: authz.ID(resource)},
+		Relation: authz.Relation(WorkspaceSystem),
+		Subject:  authz.Resource{Type: TypeSystem, ID: authz.ID(subject)},
+	}
+}
+
+func (resource Workspace) Administrator(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeWorkspace, ID: authz.ID(resource)},
+		Relation: authz.Relation(WorkspaceAdministrator),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
+func (resource Workspace) Participant(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeWorkspace, ID: authz.ID(resource)},
+		Relation: authz.Relation(WorkspaceParticipant),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
 func (workspace Workspace) CreateSystemRelations(ctx context.Context, objects WorkspaceSystemObjects) error {
 	if len(objects.System) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{

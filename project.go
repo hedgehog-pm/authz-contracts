@@ -230,6 +230,38 @@ func (project Project) ToList() []Project {
 	return []Project{project}
 }
 
+func (resource Project) Workspace(subject Workspace) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProject, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectWorkspace),
+		Subject:  authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)},
+	}
+}
+
+func (resource Project) Owner(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProject, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectOwner),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
+func (resource Project) Participant(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProject, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectParticipant),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
+func (resource Project) RoleAssignment(subject ProjectAssignment) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProject, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleAssignment),
+		Subject:  authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(subject)},
+	}
+}
+
 func (project Project) CreateWorkspaceRelations(ctx context.Context, objects ProjectWorkspaceObjects) error {
 	if len(objects.Workspace) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{

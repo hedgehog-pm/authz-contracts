@@ -203,6 +203,102 @@ func (project_role ProjectRole) ToList() []ProjectRole {
 	return []ProjectRole{project_role}
 }
 
+func (resource ProjectRole) Workspace(subject Workspace) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleWorkspace),
+		Subject:  authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)},
+	}
+}
+
+func (resource ProjectRole) EnabledTaskCreate() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledTaskCreate),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledTaskEdit() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledTaskEdit),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledTaskDelete() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledTaskDelete),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledBoardView() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledBoardView),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledBoardManage() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledBoardManage),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledModuleView() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledModuleView),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledModuleManage() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledModuleManage),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledWorklogView() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledWorklogView),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledWorklogCreate() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledWorklogCreate),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledWorklogEdit() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledWorklogEdit),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) EnabledWorklogDelete() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleEnabledWorklogDelete),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
 func (project_role ProjectRole) CreateWorkspaceRelations(ctx context.Context, objects ProjectRoleWorkspaceObjects) error {
 	if len(objects.Workspace) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
