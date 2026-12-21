@@ -30,6 +30,7 @@ func (project Project) Assignment(role ProjectRole) ProjectAssignment {
 func (project Project) HasParticipant(ctx context.Context, user User) (bool, error) {
 	rel := project.Participant(user)
 	err := authz.GetEngine(ctx).CheckPermission(ctx, rel.Resource, authz.Permission(rel.Relation), rel.Subject.Type, []authz.ID{rel.Subject.ID})
+
 	return authz.CheckResultFromError(err)
 }
 
