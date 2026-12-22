@@ -404,9 +404,8 @@ github.com/hashicorp/golang-lru v1.0.2 h1:dV3g9Z/unq5DpblPpw+Oqcv4dU/1omnb4Ok8iP
 github.com/hashicorp/golang-lru v1.0.2/go.mod h1:iADmTwqILo4mZ8BN3D2Q6+9jd8WM5uGBxy+E8yxSoD4=
 github.com/hashicorp/golang-lru/v2 v2.0.7 h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs4luLUK2k=
 github.com/hashicorp/golang-lru/v2 v2.0.7/go.mod h1:QeFd9opnmA6QUJc5vARoKUSoFhyfM2/ZepoAG6RGpeM=
-github.com/hedgehog-pm/authzed-codegen v0.0.6/go.mod h1:M4hMUYIPckunWc19IfK3KdUpWBbfz6LJpf1FlWULAc4=
-github.com/hedgehog-pm/authzed-codegen v0.0.7-0.20261221101454-5de6a4aab023 h1:7Hxz9TR+KOuIC5yKMb3mXEYZUSOcaLZj4nO+HGZq8lw=
-github.com/hedgehog-pm/authzed-codegen v0.0.7-0.20261221101454-5de6a4aab023/go.mod h1:M4hMUYIPckunWc19IfK3KdUpWBbfz6LJpf1FlWULAc4=
+github.com/hedgehog-pm/authzed-codegen v0.0.7-0.20261222093106-7de63b1c6d30 h1:VtDrWYilVcqRPZVGZwbDUsWBWnwz8Ewh4JBD7Iz7YSE=
+github.com/hedgehog-pm/authzed-codegen v0.0.7-0.20261222093106-7de63b1c6d30/go.mod h1:M4hMUYIPckunWc19IfK3KdUpWBbfz6LJpf1FlWULAc4=
 github.com/hexops/gotextdiff v1.0.3 h1:gitA9+qJrrTCsiCl7+kh75nPqQt1cx4ZkudSTLoUqJM=
 github.com/hexops/gotextdiff v1.0.3/go.mod h1:pSWU5MAI3yDq+fZBTazCSJysOMbxWL1BSow5/V2vxeg=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=

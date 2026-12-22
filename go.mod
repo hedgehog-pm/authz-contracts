@@ -12,7 +12,7 @@ tool (
 require (
 	github.com/authzed/authzed-go v1.11.0
 	github.com/authzed/spicedb v1.57.1
-	github.com/hedgehog-pm/authzed-codegen v0.0.7-0.20261221101454-5de6a4aab023
+	github.com/hedgehog-pm/authzed-codegen v0.0.7-0.20261222093106-7de63b1c6d30
 	github.com/labstack/echo/v5 v5.4.2
 )
 
