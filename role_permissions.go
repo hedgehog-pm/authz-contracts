@@ -36,8 +36,6 @@ func (project Project) HasParticipant(ctx context.Context, user User) (bool, err
 
 // PurgeWithAssignments also removes assignment nodes left empty after revocation.
 func (role ProjectRole) PurgeWithAssignments(ctx context.Context) error {
-	ctx = authz.WithConsistency(ctx, authz.ConsistencyFullyConsistent)
-
 	assignments, err := authz.GetEngine(ctx).LookupResources(
 		ctx,
 		TypeProjectAssignment,
