@@ -4,15 +4,15 @@ definition role/project_assignment {
     relation role: role/project_role
     relation assigned_user: user/user
 
-    permission task_create = assigned_user & role->enabled_task_create
-    permission task_edit = assigned_user & role->enabled_task_edit
-    permission task_delete = assigned_user & role->enabled_task_delete
-    permission board_view = assigned_user & role->enabled_board_view
-    permission board_manage = assigned_user & role->enabled_board_manage
-    permission module_view = assigned_user & role->enabled_module_view
-    permission module_manage = assigned_user & role->enabled_module_manage
-    permission worklog_view = assigned_user & role->enabled_worklog_view
-    permission worklog_create = assigned_user & role->enabled_worklog_create
-    permission worklog_edit = assigned_user & role->enabled_worklog_edit
-    permission worklog_delete = assigned_user & role->enabled_worklog_delete
+    permission task_create = assigned_user & role->task_create
+    permission task_edit = assigned_user & role->task_edit
+    permission task_delete = assigned_user & role->task_delete
+    permission board_view = assigned_user & role->board_view
+    permission board_manage = assigned_user & role->board_manage
+    permission module_view = assigned_user & role->module_view
+    permission module_manage = assigned_user & role->module_manage
+    permission worklog_view = assigned_user & role->worklog_view
+    permission worklog_create = assigned_user & role->worklog_create
+    permission worklog_edit = assigned_user & role->worklog_edit
+    permission worklog_delete = assigned_user & role->worklog_delete
 }
