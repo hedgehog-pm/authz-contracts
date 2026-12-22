@@ -238,12 +238,30 @@ func (resource Project) Workspace(subject Workspace) authz.Relationship {
 	}
 }
 
+func ReadProjectByWorkspace(ctx context.Context, subject Workspace) ([]Project, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeProject, authz.Relation(ProjectWorkspace),
+		authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[Project](ids), nil
+}
+
 func (resource Project) Owner(subject User) authz.Relationship {
 	return authz.Relationship{
 		Resource: authz.Resource{Type: TypeProject, ID: authz.ID(resource)},
 		Relation: authz.Relation(ProjectOwner),
 		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
 	}
+}
+
+func ReadProjectByOwner(ctx context.Context, subject User) ([]Project, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeProject, authz.Relation(ProjectOwner),
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[Project](ids), nil
 }
 
 func (resource Project) Participant(subject User) authz.Relationship {
@@ -254,12 +272,30 @@ func (resource Project) Participant(subject User) authz.Relationship {
 	}
 }
 
+func ReadProjectByParticipant(ctx context.Context, subject User) ([]Project, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeProject, authz.Relation(ProjectParticipant),
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[Project](ids), nil
+}
+
 func (resource Project) RoleAssignment(subject ProjectAssignment) authz.Relationship {
 	return authz.Relationship{
 		Resource: authz.Resource{Type: TypeProject, ID: authz.ID(resource)},
 		Relation: authz.Relation(ProjectRoleAssignment),
 		Subject:  authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(subject)},
 	}
+}
+
+func ReadProjectByRoleAssignment(ctx context.Context, subject ProjectAssignment) ([]Project, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeProject, authz.Relation(ProjectRoleAssignment),
+		authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[Project](ids), nil
 }
 
 func (project Project) CreateWorkspaceRelations(ctx context.Context, objects ProjectWorkspaceObjects) error {

@@ -227,6 +227,15 @@ func (resource ProjectRole) Workspace(subject Workspace) authz.Relationship {
 	}
 }
 
+func ReadProjectRoleByWorkspace(ctx context.Context, subject Workspace) ([]ProjectRole, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeProjectRole, authz.Relation(ProjectRoleWorkspace),
+		authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[ProjectRole](ids), nil
+}
+
 func (resource ProjectRole) TaskCreate() authz.Relationship {
 	return authz.Relationship{
 		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},

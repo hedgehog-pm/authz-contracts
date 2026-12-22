@@ -112,12 +112,30 @@ func (resource System) Administrator(subject User) authz.Relationship {
 	}
 }
 
+func ReadSystemByAdministrator(ctx context.Context, subject User) ([]System, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeSystem, authz.Relation(SystemAdministrator),
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[System](ids), nil
+}
+
 func (resource System) Workspace(subject Workspace) authz.Relationship {
 	return authz.Relationship{
 		Resource: authz.Resource{Type: TypeSystem, ID: authz.ID(resource)},
 		Relation: authz.Relation(SystemWorkspace),
 		Subject:  authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)},
 	}
+}
+
+func ReadSystemByWorkspace(ctx context.Context, subject Workspace) ([]System, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeSystem, authz.Relation(SystemWorkspace),
+		authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[System](ids), nil
 }
 
 func (system System) CreateAdministratorRelations(ctx context.Context, objects SystemAdministratorObjects) error {
