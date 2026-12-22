@@ -104,6 +104,40 @@ func (system System) ToList() []System {
 	return []System{system}
 }
 
+func (resource System) Administrator(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeSystem, ID: authz.ID(resource)},
+		Relation: authz.Relation(SystemAdministrator),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
+func ReadSystemByAdministrator(ctx context.Context, subject User) ([]System, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeSystem, authz.Relation(SystemAdministrator),
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[System](ids), nil
+}
+
+func (resource System) Workspace(subject Workspace) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeSystem, ID: authz.ID(resource)},
+		Relation: authz.Relation(SystemWorkspace),
+		Subject:  authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)},
+	}
+}
+
+func ReadSystemByWorkspace(ctx context.Context, subject Workspace) ([]System, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeSystem, authz.Relation(SystemWorkspace),
+		authz.Resource{Type: TypeWorkspace, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[System](ids), nil
+}
+
 func (system System) CreateAdministratorRelations(ctx context.Context, objects SystemAdministratorObjects) error {
 	if len(objects.User) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
@@ -455,6 +489,15 @@ func (system System) LookupRoleTemplateViewUserWildcardSubjects(ctx context.Cont
 			ID:   authz.ID(system),
 		},
 		authz.Permission(SystemRoleTemplateView), TypeUser,
+	)
+}
+
+func (resource System) AllowedPermissions(ctx context.Context, subject User, tags ...SystemTag) ([]PermissionSystem, error) {
+	permissions := SystemPermissionCatalog(tags...)
+	return authz.AllowedPermissions(ctx,
+		authz.Resource{Type: TypeSystem, ID: authz.ID(resource)},
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+		permissions,
 	)
 }
 

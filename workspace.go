@@ -115,6 +115,57 @@ func (workspace Workspace) ToList() []Workspace {
 	return []Workspace{workspace}
 }
 
+func (resource Workspace) System(subject System) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeWorkspace, ID: authz.ID(resource)},
+		Relation: authz.Relation(WorkspaceSystem),
+		Subject:  authz.Resource{Type: TypeSystem, ID: authz.ID(subject)},
+	}
+}
+
+func ReadWorkspaceBySystem(ctx context.Context, subject System) ([]Workspace, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeWorkspace, authz.Relation(WorkspaceSystem),
+		authz.Resource{Type: TypeSystem, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[Workspace](ids), nil
+}
+
+func (resource Workspace) Administrator(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeWorkspace, ID: authz.ID(resource)},
+		Relation: authz.Relation(WorkspaceAdministrator),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
+func ReadWorkspaceByAdministrator(ctx context.Context, subject User) ([]Workspace, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeWorkspace, authz.Relation(WorkspaceAdministrator),
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[Workspace](ids), nil
+}
+
+func (resource Workspace) Participant(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeWorkspace, ID: authz.ID(resource)},
+		Relation: authz.Relation(WorkspaceParticipant),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
+func ReadWorkspaceByParticipant(ctx context.Context, subject User) ([]Workspace, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeWorkspace, authz.Relation(WorkspaceParticipant),
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[Workspace](ids), nil
+}
+
 func (workspace Workspace) CreateSystemRelations(ctx context.Context, objects WorkspaceSystemObjects) error {
 	if len(objects.System) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
@@ -640,6 +691,15 @@ func (workspace Workspace) LookupProjectCreateUserWildcardSubjects(ctx context.C
 			ID:   authz.ID(workspace),
 		},
 		authz.Permission(WorkspaceProjectCreate), TypeUser,
+	)
+}
+
+func (resource Workspace) AllowedPermissions(ctx context.Context, subject User, tags ...WorkspaceTag) ([]PermissionWorkspace, error) {
+	permissions := WorkspacePermissionCatalog(tags...)
+	return authz.AllowedPermissions(ctx,
+		authz.Resource{Type: TypeWorkspace, ID: authz.ID(resource)},
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+		permissions,
 	)
 }
 

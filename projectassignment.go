@@ -100,6 +100,40 @@ func (project_assignment ProjectAssignment) ToList() []ProjectAssignment {
 	return []ProjectAssignment{project_assignment}
 }
 
+func (resource ProjectAssignment) Role(subject ProjectRole) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectAssignmentRole),
+		Subject:  authz.Resource{Type: TypeProjectRole, ID: authz.ID(subject)},
+	}
+}
+
+func ReadProjectAssignmentByRole(ctx context.Context, subject ProjectRole) ([]ProjectAssignment, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeProjectAssignment, authz.Relation(ProjectAssignmentRole),
+		authz.Resource{Type: TypeProjectRole, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[ProjectAssignment](ids), nil
+}
+
+func (resource ProjectAssignment) AssignedUser(subject User) authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectAssignmentAssignedUser),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+	}
+}
+
+func ReadProjectAssignmentByAssignedUser(ctx context.Context, subject User) ([]ProjectAssignment, error) {
+	ids, err := authz.GetEngine(ctx).ReadRelatedResources(ctx, TypeProjectAssignment, authz.Relation(ProjectAssignmentAssignedUser),
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)})
+	if err != nil {
+		return nil, err
+	}
+	return authz.FromIDs[ProjectAssignment](ids), nil
+}
+
 func (project_assignment ProjectAssignment) CreateRoleRelations(ctx context.Context, objects ProjectAssignmentRoleObjects) error {
 	if len(objects.ProjectRole) > 0 {
 		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
@@ -1234,6 +1268,15 @@ func (project_assignment ProjectAssignment) LookupWorklogDeleteUserWildcardSubje
 			ID:   authz.ID(project_assignment),
 		},
 		authz.Permission(ProjectAssignmentWorklogDelete), TypeUser,
+	)
+}
+
+func (resource ProjectAssignment) AllowedPermissions(ctx context.Context, subject User, tags ...ProjectAssignmentTag) ([]PermissionProjectAssignment, error) {
+	permissions := ProjectAssignmentPermissionCatalog(tags...)
+	return authz.AllowedPermissions(ctx,
+		authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(resource)},
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+		permissions,
 	)
 }
 
