@@ -474,6 +474,15 @@ func (system System) LookupRoleTemplateViewUserWildcardSubjects(ctx context.Cont
 	)
 }
 
+func (resource System) AllowedPermissions(ctx context.Context, subject User, tags ...SystemTag) ([]PermissionSystem, error) {
+	permissions := SystemPermissionCatalog(tags...)
+	return authz.AllowedPermissions(ctx,
+		authz.Resource{Type: TypeSystem, ID: authz.ID(resource)},
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+		permissions,
+	)
+}
+
 func (system System) ToSubject() authz.Subject {
 	return authz.Subject{Type: TypeSystem, IDs: []authz.ID{authz.ID(system)}}
 }

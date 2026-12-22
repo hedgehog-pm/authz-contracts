@@ -2657,6 +2657,15 @@ func (project Project) LookupWorklogViewUserWildcardSubjects(ctx context.Context
 	)
 }
 
+func (resource Project) AllowedPermissions(ctx context.Context, subject User, tags ...ProjectTag) ([]PermissionProject, error) {
+	permissions := ProjectPermissionCatalog(tags...)
+	return authz.AllowedPermissions(ctx,
+		authz.Resource{Type: TypeProject, ID: authz.ID(resource)},
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+		permissions,
+	)
+}
+
 func (project Project) ToSubject() authz.Subject {
 	return authz.Subject{Type: TypeProject, IDs: []authz.ID{authz.ID(project)}}
 }

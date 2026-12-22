@@ -1253,6 +1253,15 @@ func (project_assignment ProjectAssignment) LookupWorklogDeleteUserWildcardSubje
 	)
 }
 
+func (resource ProjectAssignment) AllowedPermissions(ctx context.Context, subject User, tags ...ProjectAssignmentTag) ([]PermissionProjectAssignment, error) {
+	permissions := ProjectAssignmentPermissionCatalog(tags...)
+	return authz.AllowedPermissions(ctx,
+		authz.Resource{Type: TypeProjectAssignment, ID: authz.ID(resource)},
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+		permissions,
+	)
+}
+
 func (project_assignment ProjectAssignment) ToSubject() authz.Subject {
 	return authz.Subject{Type: TypeProjectAssignment, IDs: []authz.ID{authz.ID(project_assignment)}}
 }

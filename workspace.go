@@ -667,6 +667,15 @@ func (workspace Workspace) LookupProjectCreateUserWildcardSubjects(ctx context.C
 	)
 }
 
+func (resource Workspace) AllowedPermissions(ctx context.Context, subject User, tags ...WorkspaceTag) ([]PermissionWorkspace, error) {
+	permissions := WorkspacePermissionCatalog(tags...)
+	return authz.AllowedPermissions(ctx,
+		authz.Resource{Type: TypeWorkspace, ID: authz.ID(resource)},
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+		permissions,
+	)
+}
+
 func (workspace Workspace) ToSubject() authz.Subject {
 	return authz.Subject{Type: TypeWorkspace, IDs: []authz.ID{authz.ID(workspace)}}
 }

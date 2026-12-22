@@ -1741,6 +1741,15 @@ func (project_role ProjectRole) LookupManageUserWildcardSubjects(ctx context.Con
 	)
 }
 
+func (resource ProjectRole) AllowedPermissions(ctx context.Context, subject User, tags ...ProjectRoleTag) ([]PermissionProjectRole, error) {
+	permissions := ProjectRolePermissionCatalog(tags...)
+	return authz.AllowedPermissions(ctx,
+		authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		authz.Resource{Type: TypeUser, ID: authz.ID(subject)},
+		permissions,
+	)
+}
+
 func (project_role ProjectRole) ToSubject() authz.Subject {
 	return authz.Subject{Type: TypeProjectRole, IDs: []authz.ID{authz.ID(project_role)}}
 }
