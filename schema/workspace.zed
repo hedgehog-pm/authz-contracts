@@ -6,6 +6,11 @@ definition workspace/workspace {
     // @description("Администрирование рабочего пространства")
     permission admin = administrator + system->administrator
 
+    // @denied("Недостаточно прав для просмотра рабочего пространства")
+    // @tag("workspace")
+    // @description("Просмотр рабочего пространства")
+    permission view = participant + admin
+
     // @denied("Недостаточно прав для управления ролями рабочего пространства")
     // @tag("roles")
     // @description("Управление ролями рабочего пространства")
