@@ -45,6 +45,7 @@ func ProjectPermissionCatalog(tags ...ProjectTag) []PermissionProject {
 		ProjectBoardCreate,
 		ProjectBoardEdit,
 		ProjectBoardDelete,
+		ProjectBoardTaskMove,
 		ProjectModuleManage,
 		ProjectModuleView,
 		ProjectModuleCreate,
@@ -131,6 +132,10 @@ var permissionInfoProject = map[PermissionProject]struct {
 	},
 	ProjectBoardDelete: {
 		Description: "Удаление досок",
+		Tags:        []ProjectTag{ProjectTagBoards},
+	},
+	ProjectBoardTaskMove: {
+		Description: "Перемещение задач на доске",
 		Tags:        []ProjectTag{ProjectTagBoards},
 	},
 	ProjectModuleManage: {
@@ -1370,6 +1375,57 @@ func LookupBoardDeleteProjectResources(ctx context.Context, input CheckProjectBo
 	return ProjectLookupResult{}, nil
 }
 
+const ProjectBoardTaskMove PermissionProject = "board_task_move"
+
+type CheckProjectBoardTaskMoveInputs struct {
+	User []User
+}
+
+func (project Project) CheckBoardTaskMove(ctx context.Context, input CheckProjectBoardTaskMoveInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectBoardTaskMove), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupBoardTaskMoveProjectResources(ctx context.Context, input CheckProjectBoardTaskMoveInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectBoardTaskMove),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
 const ProjectModuleManage PermissionProject = "module_manage"
 
 type CheckProjectModuleManageInputs struct {
@@ -2369,6 +2425,42 @@ func (project Project) LookupBoardDeleteUserWildcardSubjects(ctx context.Context
 	)
 }
 
+func (project Project) LookupBoardTaskMoveUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectBoardTaskMove), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupBoardTaskMoveUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectBoardTaskMove), TypeUser,
+	)
+}
+
 func (project Project) LookupModuleManageUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
@@ -2929,6 +3021,21 @@ func (project Project) RequireBoardDelete(ctx context.Context) error {
 
 func (project Project) CanBoardDelete(ctx context.Context) (bool, error) {
 	return authz.CheckResultFromError(project.RequireBoardDelete(ctx))
+}
+
+func (project Project) RequireBoardTaskMove(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckBoardTaskMove(ctx, CheckProjectBoardTaskMoveInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanBoardTaskMove(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireBoardTaskMove(ctx))
 }
 
 func (project Project) RequireModuleManage(ctx context.Context) error {

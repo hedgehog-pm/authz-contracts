@@ -80,6 +80,11 @@ definition project/project {
     // @description("Удаление досок")
     permission board_delete = board_manage
 
+    // @denied("Недостаточно прав для перемещения задачи на доске")
+    // @tag("boards")
+    // @description("Перемещение задач на доске")
+    permission board_task_move = board_view & task_edit
+
     // @tag("assignable", "modules")
     // @description("Управление модулями")
     permission module_manage = project_admin + (participant & role_assignment->module_manage)
