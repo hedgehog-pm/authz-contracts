@@ -5,6 +5,7 @@ definition role/project_role {
 
     relation task_create: user/user:*
     relation task_edit: user/user:*
+    relation task_comment: user/user:*
     relation task_delete: user/user:*
     relation board_view: user/user:*
     relation board_manage: user/user:*

@@ -39,6 +39,7 @@ func ProjectPermissionCatalog(tags ...ProjectTag) []PermissionProject {
 		ProjectRoleAssign,
 		ProjectTaskCreate,
 		ProjectTaskEdit,
+		ProjectTaskComment,
 		ProjectTaskDelete,
 		ProjectBoardManage,
 		ProjectBoardView,
@@ -108,6 +109,10 @@ var permissionInfoProject = map[PermissionProject]struct {
 	},
 	ProjectTaskEdit: {
 		Description: "Редактирование задач",
+		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagTasks},
+	},
+	ProjectTaskComment: {
+		Description: "Комментирование задач",
 		Tags:        []ProjectTag{ProjectTagAssignable, ProjectTagTasks},
 	},
 	ProjectTaskDelete: {
@@ -1047,6 +1052,57 @@ func LookupTaskEditProjectResources(ctx context.Context, input CheckProjectTaskE
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
 			TypeProject, authz.Permission(ProjectTaskEdit),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectLookupResult{}, err
+		}
+
+		out := ProjectLookupResult{
+			Definite:    authz.FromIDs[Project](result.Definite),
+			Conditional: make([]ProjectConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectConditionalLookupEntry{
+				ID:          Project(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectLookupResult{}, nil
+}
+
+const ProjectTaskComment PermissionProject = "task_comment"
+
+type CheckProjectTaskCommentInputs struct {
+	User []User
+}
+
+func (project Project) CheckTaskComment(ctx context.Context, input CheckProjectTaskCommentInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		}, authz.Permission(ProjectTaskComment), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupTaskCommentProjectResources(ctx context.Context, input CheckProjectTaskCommentInputs) (ProjectLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProject, authz.Permission(ProjectTaskComment),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -2209,6 +2265,42 @@ func (project Project) LookupTaskEditUserWildcardSubjects(ctx context.Context) (
 	)
 }
 
+func (project Project) LookupTaskCommentUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectTaskComment), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project Project) LookupTaskCommentUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProject,
+			ID:   authz.ID(project),
+		},
+		authz.Permission(ProjectTaskComment), TypeUser,
+	)
+}
+
 func (project Project) LookupTaskDeleteUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
@@ -2931,6 +3023,21 @@ func (project Project) RequireTaskEdit(ctx context.Context) error {
 
 func (project Project) CanTaskEdit(ctx context.Context) (bool, error) {
 	return authz.CheckResultFromError(project.RequireTaskEdit(ctx))
+}
+
+func (project Project) RequireTaskComment(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project.CheckTaskComment(ctx, CheckProjectTaskCommentInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project Project) CanTaskComment(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project.RequireTaskComment(ctx))
 }
 
 func (project Project) RequireTaskDelete(ctx context.Context) error {

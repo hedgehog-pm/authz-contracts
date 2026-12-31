@@ -23,6 +23,7 @@ func ProjectAssignmentPermissionCatalog(tags ...ProjectAssignmentTag) []Permissi
 	permissions := []PermissionProjectAssignment{
 		ProjectAssignmentTaskCreate,
 		ProjectAssignmentTaskEdit,
+		ProjectAssignmentTaskComment,
 		ProjectAssignmentTaskDelete,
 		ProjectAssignmentBoardView,
 		ProjectAssignmentBoardManage,
@@ -394,6 +395,57 @@ func LookupTaskEditProjectAssignmentResources(ctx context.Context, input CheckPr
 	if len(input.User) > 0 {
 		result, err := authz.GetEngine(ctx).LookupResources(ctx,
 			TypeProjectAssignment, authz.Permission(ProjectAssignmentTaskEdit),
+			TypeUser, authz.IDs(input.User),
+		)
+		if err != nil {
+			return ProjectAssignmentLookupResult{}, err
+		}
+
+		out := ProjectAssignmentLookupResult{
+			Definite:    authz.FromIDs[ProjectAssignment](result.Definite),
+			Conditional: make([]ProjectAssignmentConditionalLookupEntry, 0, len(result.Conditional)),
+		}
+		for _, c := range result.Conditional {
+			out.Conditional = append(out.Conditional, ProjectAssignmentConditionalLookupEntry{
+				ID:          ProjectAssignment(c.ID),
+				MissingKeys: c.MissingKeys,
+			})
+		}
+		return out, nil
+	}
+
+	return ProjectAssignmentLookupResult{}, nil
+}
+
+const ProjectAssignmentTaskComment PermissionProjectAssignment = "task_comment"
+
+type CheckProjectAssignmentTaskCommentInputs struct {
+	User []User
+}
+
+func (project_assignment ProjectAssignment) CheckTaskComment(ctx context.Context, input CheckProjectAssignmentTaskCommentInputs) (bool, error) {
+	if len(input.User) == 0 && true {
+		return false, authz.ErrNoInput
+	}
+
+	if len(input.User) > 0 {
+		err := authz.GetEngine(ctx).CheckPermission(ctx, authz.Resource{
+			Type: TypeProjectAssignment,
+			ID:   authz.ID(project_assignment),
+		}, authz.Permission(ProjectAssignmentTaskComment), TypeUser, authz.IDs(input.User))
+		if err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+func LookupTaskCommentProjectAssignmentResources(ctx context.Context, input CheckProjectAssignmentTaskCommentInputs) (ProjectAssignmentLookupResult, error) {
+
+	if len(input.User) > 0 {
+		result, err := authz.GetEngine(ctx).LookupResources(ctx,
+			TypeProjectAssignment, authz.Permission(ProjectAssignmentTaskComment),
 			TypeUser, authz.IDs(input.User),
 		)
 		if err != nil {
@@ -947,6 +999,42 @@ func (project_assignment ProjectAssignment) LookupTaskEditUserWildcardSubjects(c
 	)
 }
 
+func (project_assignment ProjectAssignment) LookupTaskCommentUserSubjects(ctx context.Context) (UserLookupResult, error) {
+
+	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
+		authz.Resource{
+			Type: TypeProjectAssignment,
+			ID:   authz.ID(project_assignment),
+		},
+		authz.Permission(ProjectAssignmentTaskComment), TypeUser,
+	)
+	if err != nil {
+		return UserLookupResult{}, err
+	}
+
+	out := UserLookupResult{
+		Definite:    authz.FromIDsExcludingWildcard[User](result.Definite),
+		Conditional: make([]UserConditionalLookupEntry, 0, len(result.Conditional)),
+	}
+	for _, c := range result.Conditional {
+		out.Conditional = append(out.Conditional, UserConditionalLookupEntry{
+			ID:          User(c.ID),
+			MissingKeys: c.MissingKeys,
+		})
+	}
+	return out, nil
+}
+
+func (project_assignment ProjectAssignment) LookupTaskCommentUserWildcardSubjects(ctx context.Context) (bool, error) {
+	return authz.GetEngine(ctx).HasPublicSubject(ctx,
+		authz.Resource{
+			Type: TypeProjectAssignment,
+			ID:   authz.ID(project_assignment),
+		},
+		authz.Permission(ProjectAssignmentTaskComment), TypeUser,
+	)
+}
+
 func (project_assignment ProjectAssignment) LookupTaskDeleteUserSubjects(ctx context.Context) (UserLookupResult, error) {
 
 	result, err := authz.GetEngine(ctx).LookupSubjects(ctx,
@@ -1312,6 +1400,21 @@ func (project_assignment ProjectAssignment) RequireTaskEdit(ctx context.Context)
 
 func (project_assignment ProjectAssignment) CanTaskEdit(ctx context.Context) (bool, error) {
 	return authz.CheckResultFromError(project_assignment.RequireTaskEdit(ctx))
+}
+
+func (project_assignment ProjectAssignment) RequireTaskComment(ctx context.Context) error {
+	return authz.Require(ctx, func(ctx context.Context, checkSubject authz.Subject) (bool, error) {
+		switch checkSubject.Type {
+		case TypeUser:
+			return project_assignment.CheckTaskComment(ctx, CheckProjectAssignmentTaskCommentInputs{User: authz.FromIDs[User](checkSubject.IDs)})
+		default:
+			return false, nil
+		}
+	})
+}
+
+func (project_assignment ProjectAssignment) CanTaskComment(ctx context.Context) (bool, error) {
+	return authz.CheckResultFromError(project_assignment.RequireTaskComment(ctx))
 }
 
 func (project_assignment ProjectAssignment) RequireTaskDelete(ctx context.Context) error {

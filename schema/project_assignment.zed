@@ -6,6 +6,7 @@ definition role/project_assignment {
 
     permission task_create = assigned_user & role->task_create
     permission task_edit = assigned_user & role->task_edit
+    permission task_comment = assigned_user & role->task_comment
     permission task_delete = assigned_user & role->task_delete
     permission board_view = assigned_user & role->board_view
     permission board_manage = assigned_user & role->board_manage
