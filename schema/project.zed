@@ -51,6 +51,11 @@ definition project/project {
     // @description("Редактирование задач")
     permission task_edit = project_admin + (participant & role_assignment->task_edit)
 
+    // @denied("Недостаточно прав для комментирования задач")
+    // @tag("assignable", "tasks")
+    // @description("Комментирование задач")
+    permission task_comment = project_admin + (participant & role_assignment->task_comment)
+
     // @denied("Недостаточно прав для удаления задачи")
     // @tag("assignable", "tasks")
     // @description("Удаление задач")

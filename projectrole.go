@@ -86,6 +86,16 @@ type ProjectRoleTaskEditWildcards struct {
 	User bool
 }
 
+const ProjectRoleTaskComment RelationProjectRole = "task_comment"
+
+type ProjectRoleTaskCommentObjects struct {
+	User      []User
+	Wildcards ProjectRoleTaskCommentWildcards
+}
+type ProjectRoleTaskCommentWildcards struct {
+	User bool
+}
+
 const ProjectRoleTaskDelete RelationProjectRole = "task_delete"
 
 type ProjectRoleTaskDeleteObjects struct {
@@ -207,6 +217,7 @@ func ProjectRoleWildcardRelations() map[RelationProjectRole]func(ProjectRole) au
 	return map[RelationProjectRole]func(ProjectRole) authz.Relationship{
 		ProjectRoleTaskCreate:    ProjectRole.TaskCreate,
 		ProjectRoleTaskEdit:      ProjectRole.TaskEdit,
+		ProjectRoleTaskComment:   ProjectRole.TaskComment,
 		ProjectRoleTaskDelete:    ProjectRole.TaskDelete,
 		ProjectRoleBoardView:     ProjectRole.BoardView,
 		ProjectRoleBoardManage:   ProjectRole.BoardManage,
@@ -248,6 +259,14 @@ func (resource ProjectRole) TaskEdit() authz.Relationship {
 	return authz.Relationship{
 		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
 		Relation: authz.Relation(ProjectRoleTaskEdit),
+		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
+	}
+}
+
+func (resource ProjectRole) TaskComment() authz.Relationship {
+	return authz.Relationship{
+		Resource: authz.Resource{Type: TypeProjectRole, ID: authz.ID(resource)},
+		Relation: authz.Relation(ProjectRoleTaskComment),
 		Subject:  authz.Resource{Type: TypeUser, ID: authz.WildcardID},
 	}
 }
@@ -372,6 +391,27 @@ func (project_role ProjectRole) CreateTaskEditRelations(ctx context.Context, obj
 			Type: TypeProjectRole,
 			ID:   authz.ID(project_role),
 		}, authz.Relation(ProjectRoleTaskEdit), TypeUser, []authz.ID{authz.WildcardID})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (project_role ProjectRole) CreateTaskCommentRelations(ctx context.Context, objects ProjectRoleTaskCommentObjects) error {
+	if len(objects.User) > 0 {
+		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
+			Type: TypeProjectRole,
+			ID:   authz.ID(project_role),
+		}, authz.Relation(ProjectRoleTaskComment), TypeUser, authz.IDs(objects.User))
+		if err != nil {
+			return err
+		}
+	}
+	if objects.Wildcards.User {
+		err := authz.GetEngine(ctx).CreateRelations(ctx, authz.Resource{
+			Type: TypeProjectRole,
+			ID:   authz.ID(project_role),
+		}, authz.Relation(ProjectRoleTaskComment), TypeUser, []authz.ID{authz.WildcardID})
 		if err != nil {
 			return err
 		}
@@ -660,6 +700,41 @@ func (project_role ProjectRole) PurgeTaskEditRelations(ctx context.Context) erro
 		ResourceType: TypeProjectRole,
 		ResourceID:   authz.ID(project_role),
 		Relation:     authz.Relation(ProjectRoleTaskEdit),
+	}, authz.DeleteOptions{})
+	return err
+}
+
+func (project_role ProjectRole) DeleteTaskCommentRelations(ctx context.Context, objects ProjectRoleTaskCommentObjects) error {
+	if len(objects.User) > 0 {
+		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
+			Type: TypeProjectRole,
+			ID:   authz.ID(project_role),
+		}, authz.Relation(ProjectRoleTaskComment), TypeUser, authz.IDs(objects.User))
+		if err != nil {
+			return err
+		}
+	}
+	if objects.Wildcards.User {
+		err := authz.GetEngine(ctx).DeleteRelations(ctx, authz.Resource{
+			Type: TypeProjectRole,
+			ID:   authz.ID(project_role),
+		}, authz.Relation(ProjectRoleTaskComment), TypeUser, []authz.ID{authz.WildcardID})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// PurgeTaskCommentRelations deletes every task_comment relationship on this
+// ProjectRole, regardless of subject — clears the relation entirely. Unlike
+// DeleteTaskCommentRelations (which revokes the specific subjects you pass),
+// use this when task_comment as a whole no longer applies to this ProjectRole.
+func (project_role ProjectRole) PurgeTaskCommentRelations(ctx context.Context) error {
+	_, err := authz.GetEngine(ctx).DeleteRelationsMatching(ctx, authz.RelationFilter{
+		ResourceType: TypeProjectRole,
+		ResourceID:   authz.ID(project_role),
+		Relation:     authz.Relation(ProjectRoleTaskComment),
 	}, authz.DeleteOptions{})
 	return err
 }
@@ -1157,6 +1232,62 @@ func (project_role ProjectRole) ReadTaskEditUserWildcard(ctx context.Context) (P
 		}
 	}
 	return ProjectRoleTaskEditUserRelation{}, false, nil
+}
+
+type ProjectRoleTaskCommentUserRelation struct {
+	ID            User
+	SubRelation   string
+	CaveatName    string
+	CaveatContext map[string]any
+	ExpiresAt     *time.Time
+}
+
+func (r ProjectRoleTaskCommentUserRelation) RelationID() User { return r.ID }
+
+func (project_role ProjectRole) ReadTaskCommentUserRelations(ctx context.Context) ([]ProjectRoleTaskCommentUserRelation, error) {
+	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
+		Type: TypeProjectRole,
+		ID:   authz.ID(project_role),
+	}, authz.Relation(ProjectRoleTaskComment), TypeUser)
+	if err != nil {
+		return nil, err
+	}
+
+	rels := make([]ProjectRoleTaskCommentUserRelation, 0, len(tuples))
+	for _, t := range tuples {
+		if t.ID == authz.WildcardID {
+			continue
+		}
+		rels = append(rels, ProjectRoleTaskCommentUserRelation{
+			ID:            User(t.ID),
+			SubRelation:   t.SubRelation,
+			CaveatName:    t.CaveatName,
+			CaveatContext: t.CaveatContext,
+			ExpiresAt:     t.ExpiresAt,
+		})
+	}
+	return rels, nil
+}
+func (project_role ProjectRole) ReadTaskCommentUserWildcard(ctx context.Context) (ProjectRoleTaskCommentUserRelation, bool, error) {
+	tuples, err := authz.GetEngine(ctx).ReadRelations(ctx, authz.Resource{
+		Type: TypeProjectRole,
+		ID:   authz.ID(project_role),
+	}, authz.Relation(ProjectRoleTaskComment), TypeUser)
+	if err != nil {
+		return ProjectRoleTaskCommentUserRelation{}, false, err
+	}
+	for _, t := range tuples {
+		if t.ID == authz.WildcardID {
+			return ProjectRoleTaskCommentUserRelation{
+				ID:            User(t.ID),
+				SubRelation:   t.SubRelation,
+				CaveatName:    t.CaveatName,
+				CaveatContext: t.CaveatContext,
+				ExpiresAt:     t.ExpiresAt,
+			}, true, nil
+		}
+	}
+	return ProjectRoleTaskCommentUserRelation{}, false, nil
 }
 
 type ProjectRoleTaskDeleteUserRelation struct {
